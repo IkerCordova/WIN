@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Win">
+<meta name="description" content="Win by Iker Córdova. Mañana, tarde y noche para ganar el día.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<title>Win</title>
+<style>
+/* VOICE personal, sobrio y con filo: la app de un atleta que se levanta a ganar
+   IDEA un tablero de misión de un solo día: fecha grande, tres órdenes propias y el día partido en mañana, tarde y noche
+   PICTURE la intro "Win" y, ya dentro, la franja de la mañana con el amanecer más el reloj del paso de ahora
+   COLOUR negro puro, losas obsidiana, blanco hueso; dorado pálido solo para el amanecer y el día ganado
+   TYPE Archivo ancho 900 (la letra de Monk Mode) para títulos y horas grandes + Geist Mono para horas
+   LAYOUT una columna de app: encabezado con fecha, 3 no negociables, pestañas, sección; en laptop se centra */
+@font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("fonts/geist-mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("fonts/geist-mono-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("fonts/geist-mono-600.woff2") format("woff2");font-weight:600 700;font-display:swap}
+:root{--bg:#000;--slab:#0b0b0c;--slab2:#151517;--fg:#f4f4f1;--fg2:#c9c9c4;--mu:#8e8e89;--dim:#4d4d4b;--line:rgba(244,244,241,.08);--line2:rgba(244,244,241,.18);--gold:#e6d3a1;--r:24px;color-scheme:dark;
+--disp:"Archivo","Arial Black",Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--fg);font:16px/1.5 var(--disp);-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:10px}
+[hidden]{display:none!important}
+.app{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.card{background:linear-gradient(180deg,#0e0e10,#09090a);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.card h2{margin:0;font:900 22px/1.1 var(--disp);font-stretch:118%;letter-spacing:-.01em}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sub{margin:6px 0 0;color:var(--fg2);font-size:15px}
+.pill{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);font-weight:700;white-space:nowrap}
+.pill.w{background:var(--fg);color:#000;border-color:var(--fg)}
+.pill[aria-pressed=true]{background:var(--fg);color:#000;border-color:var(--fg)}
+.edit{min-height:40px;padding:0 14px;border-radius:999px;color:var(--fg2);font-size:14px;font-weight:600;border:1px solid var(--line)}
+.edit[aria-pressed=true]{background:var(--fg);color:#000}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:999px;flex:none}
+.stp button{width:40px;height:40px;border-radius:50%;font-size:19px;font-weight:600;display:grid;place-items:center}
+.stp span{min-width:4.4em;text-align:center;font:600 14px var(--mono);white-space:nowrap}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#splash{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;align-content:center;gap:18px;transition:opacity .5s ease,transform .6s cubic-bezier(.7,0,.2,1)}
+#splash.out{opacity:0;transform:translateY(-24px);pointer-events:none}
+.spw{display:flex;font:900 clamp(104px,34vw,220px)/.82 var(--disp);font-stretch:125%;letter-spacing:-.045em}
+.spw span{display:block;overflow:hidden;padding:0 .01em .04em}
+.spw i{display:block;font-style:normal;transform:translateY(105%);animation:up .75s cubic-bezier(.2,.9,.1,1) forwards;background:linear-gradient(100deg,#f4f4f1 0 40%,#fff 46%,#9a9a95 50%,#f4f4f1 56% 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+.spw span:nth-child(2) i{animation-delay:.09s}.spw span:nth-child(3) i{animation-delay:.18s}
+#splash.shine .spw i{animation:none;transform:none;transition:background-position 1s ease;background-position:0 0}
+.spl{width:min(52vw,300px);height:2px;background:var(--fg);transform:scaleX(0);transform-origin:left;animation:ln .6s .55s cubic-bezier(.6,0,.2,1) forwards}
+.spd{font:500 14px var(--mono);color:var(--mu);letter-spacing:.02em;opacity:0;animation:fd .5s .8s forwards}
+@keyframes up{to{transform:translateY(0)}}
+@keyframes ln{to{transform:scaleX(1)}}
+@keyframes fd{to{opacity:1}}
+.app{opacity:0;transform:scale(.985);transition:opacity .6s ease .1s,transform .7s cubic-bezier(.2,.8,.2,1) .1s}
+.app.in{opacity:1;transform:none}
+</style>
+<div id="splash" aria-hidden="true"><div class="spw"><span><i>W</i></span><span><i>i</i></span><span><i>n</i></span></div><div class="spl"></div><div class="spd" id="spD"></div></div>
+
+<div class="app" id="app">
+<style>
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font:900 26px/1 var(--disp);font-stretch:125%;letter-spacing:-.04em}
+.hr2{display:flex;align-items:center;gap:10px}
+.strk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--fg2);white-space:nowrap}
+.strk b{font:700 15px var(--mono);color:var(--fg)}
+.gear{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--fg2)}
+.gear svg{width:20px;height:20px}
+.greet{margin:22px 0 0;font-size:15px;color:var(--mu)}
+h1{margin:4px 0 0;font:900 clamp(36px,10vw,58px)/.98 var(--disp);font-stretch:125%;letter-spacing:-.03em;text-wrap:balance}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--fg2);white-space:nowrap}
+.tag.g{border-color:var(--gold);color:var(--gold)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0 14px}
+.week button{height:58px;border-radius:16px;border:1px solid var(--line);background:var(--slab);display:grid;place-items:center;align-content:center;gap:1px;font-weight:700;font-size:14px;line-height:1.1}
+.week small{font:500 12px var(--mono);color:var(--mu)}
+.week i{width:5px;height:5px;border-radius:50%;background:transparent;margin-top:2px}
+.week i.w{background:var(--gold)}
+.week button[aria-pressed=true]{background:var(--fg);color:#000;border-color:var(--fg)}
+.week button[aria-pressed=true] small{color:#444}
+.week button.today:not([aria-pressed=true]){border-color:var(--line2)}
+</style>
+<header>
+  <div class="hrow">
+    <span class="logo">Win</span>
+    <div class="hr2"><span class="strk" id="strk"></span><button type="button" class="gear" id="gearBtn" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
+  </div>
+  <p class="greet" id="greet">Buenos días, Iker</p>
+  <h1 id="dayT">Lunes 7 de diciembre</h1>
+  <div class="tags" id="tags"></div>
+  <nav class="week" id="week" aria-label="Elegir día"></nav>
+</header>
+
+<style>
+.nnc{margin-bottom:14px}
+.nnl{list-style:none;margin:12px 0 0;padding:0}
+.nni{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.nni:first-child{border-top:0}
+.nni .no{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font:600 14px var(--mono);color:var(--fg2)}
+.nni b{font-weight:800;font-stretch:108%;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.nni.dn b{color:var(--mu);text-decoration:line-through;text-decoration-color:var(--dim)}
+.nni.dn .no{background:var(--fg);color:#000;border-color:var(--fg)}
+.nnin{display:grid;gap:8px;margin-top:12px}
+.nnin label{display:flex;align-items:center;gap:10px}
+.nnin label span{font:600 14px var(--mono);color:var(--mu);width:16px;flex:none}
+.nnin input,.rin input,.rin textarea{flex:1;width:100%;height:48px;border-radius:14px;border:1px solid var(--line2);background:#000;padding:0 14px;font-size:16px}
+.nnf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mu)}
+.ck{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;transition:transform .15s}
+.ck svg{width:18px;height:18px;opacity:0}
+.ck[aria-pressed=true]{background:var(--fg);border-color:var(--fg)}
+.ck[aria-pressed=true] svg{opacity:1}
+.ck:active{transform:scale(.88)}
+.tabs{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;margin:0 -4px 14px;border-radius:999px;background:rgba(14,14,16,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line)}
+.tabs button{position:relative;z-index:1;min-height:48px;border-radius:999px;font-weight:800;font-stretch:110%;font-size:15px;display:grid;place-items:center;align-content:center;line-height:1.1;transition:color .3s}
+.tabs button small{font:500 12px var(--mono);color:var(--mu);transition:color .3s}
+.tabs button[aria-selected=true]{color:#000}
+.tabs button[aria-selected=true] small{color:#444}
+.tabs .ind{position:absolute;z-index:0;top:6px;bottom:6px;left:6px;width:calc((100% - 20px)/3);border-radius:999px;background:var(--fg);transition:transform .45s cubic-bezier(.2,.9,.1,1)}
+</style>
+<section class="card nnc" id="nnCard" aria-label="Tus 3 no negociables del día"></section>
+
+<style>
+.bxc{margin-bottom:14px}
+.bxh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bxh small{font:500 13px var(--mono);color:var(--gold)}
+.bxm{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.bxm button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);font-weight:700;font-size:14px}
+.bxm button[aria-pressed=true]{background:var(--fg);color:#000;border-color:var(--fg)}
+.gls{display:grid;gap:12px;margin-top:14px}
+.gl3{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.gl3 b{font-weight:800;font-stretch:108%}
+.gl3 span{font:600 14px var(--mono);white-space:nowrap;text-align:right}
+.gl3 span small{display:block;font:500 12px var(--mono);color:var(--mu)}
+.gb{height:8px;border-radius:99px;background:#1f1f22;overflow:hidden}
+.gb i{display:block;height:100%;background:var(--fg);border-radius:99px}
+.cpn{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--slab2);font-size:14px;color:var(--fg2)}
+.cpn b{color:var(--gold);font-weight:700}
+.blog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.blog label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
+.blog input{height:46px;border-radius:12px;border:1px solid var(--line2);background:#000;padding:0 10px;font:600 16px var(--mono);width:100%}
+.bvid{margin-top:8px;width:100%}
+@media(max-width:380px){.blog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="card bxc" id="bxCard" aria-label="Blackout 25" hidden></section>
+
+<nav class="tabs" id="tabs" role="tablist">
+  <span class="ind" id="ind"></span>
+  <button type="button" role="tab" data-tab="M" id="tbM">Mañana<small id="cM"></small></button>
+  <button type="button" role="tab" data-tab="T" id="tbT">Tarde<small id="cT"></small></button>
+  <button type="button" role="tab" data-tab="N" id="tbN">Noche<small id="cN"></small></button>
+</nav>
+
+<style>
+.sec{display:grid;gap:14px}
+.wake{display:grid;gap:12px}
+.wq{font:800 16px/1.2 var(--disp);font-stretch:112%;color:var(--fg2)}
+.wbig{position:relative;display:flex;align-items:baseline;gap:8px;cursor:pointer;width:max-content;max-width:100%}
+.wbig b{font:900 clamp(72px,22vw,118px)/.9 var(--disp);font-stretch:125%;letter-spacing:-.04em;white-space:nowrap}
+.wbig small{font:700 20px var(--mono);color:var(--mu)}
+.wbig.pv b{color:var(--dim)}
+.wbig input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.wrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.wrow span{font-size:14px;color:var(--fg2)}
+.verdict{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border-top:1px solid var(--line);padding-top:14px}
+.verdict b{display:block;font:900 20px/1.1 var(--disp);font-stretch:118%}
+.verdict p{margin:4px 0 0;color:var(--fg2);font-size:15px}
+.bar{position:relative;height:50px;border-radius:14px;overflow:hidden;background:var(--slab2);border:1px solid var(--line)}
+.bar i{position:absolute;top:0;bottom:0;border-right:2px solid var(--bg);background:#1f1f22}
+.bar i.nn{background:#303035}
+.bar i.dn{background:var(--fg)}
+.bar i.cu{background:repeating-linear-gradient(135deg,#5a5a5f 0 6px,#3a3a3e 6px 12px)}
+.mk{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--fg);box-shadow:0 0 0 2px var(--bg)}
+.mk.sun{background:var(--gold)}
+.bl{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;color:var(--mu)}
+.bl span{white-space:nowrap}
+.now{background:var(--fg);color:#000;border-radius:var(--r);padding:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 18px}
+.now .lbl{font-size:13px;color:#55554f;font-weight:500}
+.nowT{margin:6px 0 0;font:900 clamp(30px,8vw,46px)/1 var(--disp);font-stretch:122%;letter-spacing:-.025em;text-transform:uppercase;text-wrap:balance}
+.now p{margin:10px 0 0;font-size:16px;color:#26261f}
+.ring{position:relative;width:116px;height:116px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .tr{stroke:#d9d9d3}
+.ring .pr{stroke:#000;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 22px var(--mono)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.k2{min-height:52px;padding:0 26px;border-radius:999px;background:#000;color:var(--fg);font-weight:800;font-stretch:112%}
+.k3{min-height:52px;padding:0 18px;border-radius:999px;border:1.5px solid #000;font-weight:700}
+.k4{min-height:44px;padding:0 10px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.nx{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid rgba(0,0,0,.14);font-size:14px;color:#3b3b35}
+.delta{font-weight:700;color:#000!important}
+.delta button{margin-left:6px;min-height:32px;text-decoration:underline;font-weight:800}
+@media(max-width:460px){.now{grid-template-columns:minmax(0,1fr)}.ring{justify-self:start}}
+</style>
+<main class="sec" id="secM" role="tabpanel" aria-labelledby="tbM">
+  <section class="card wake" aria-label="Hora de despertar">
+    <div class="wq" id="wakeQ">¿A qué hora te levantaste?</div>
+    <label class="wbig" id="wbig"><b class="mono" id="wakeBig">5:00</b><small id="wakeAp">am</small><input type="time" id="wakeIn" aria-label="Poner la hora en que despertaste"></label>
+    <div class="wrow"><button type="button" class="pill w" data-wnow="1" id="nowBtn">Ahora</button><span id="wakeVs"></span></div>
+    <div class="verdict"><div><b id="modeT"></b><p id="modeD"></p></div><button type="button" class="pill" id="emBtn" aria-pressed="false">Plan de emergencia</button></div>
+  </section>
+  <section aria-label="Tu mañana en una franja">
+    <div class="bar" id="bar"></div>
+    <div class="bl"><span id="b0"></span><span id="bMid"></span><span id="b1"></span></div>
+  </section>
+  <section class="now" id="nowCard" aria-live="polite"></section>
+  <section class="card">
+    <div class="sh"><h2 id="mT">Ritual de mañana</h2><button type="button" class="edit" data-edit="M" aria-pressed="false">Editar</button></div>
+    <div class="sum" id="sum"></div>
+    <ol class="list" id="listM"></ol>
+    <div id="movedM"></div>
+    <div id="edM" hidden></div>
+  </section>
+</main>
+
+<style>
+.sum{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:14px;color:var(--mu)}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.it{display:grid;grid-template-columns:4.4em minmax(0,1fr) 44px;gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.it time{font:600 18px/1.25 var(--mono);white-space:nowrap}
+.it time small{font-size:11px;color:var(--mu);margin-left:2px}
+.it b{display:block;font-weight:800;font-stretch:110%;font-size:17px;line-height:1.25}
+.it .dd{display:block;color:var(--mu);font-size:14px;margin-top:3px}
+.tg{display:inline-block;margin:0 0 0 6px;font-size:12px;color:var(--fg2);border:1px solid var(--line2);border-radius:999px;padding:0 7px;vertical-align:2px;font-weight:500;font-stretch:100%}
+.tg.r{border-color:transparent;background:#1c1c1f}
+.it.dn b{color:var(--mu);text-decoration:line-through;text-decoration-color:var(--dim)}
+.it.dn time{color:var(--dim)}
+.it.cu{box-shadow:inset 3px 0 0 var(--fg);padding-left:10px;margin-left:-10px}
+.grp{margin:16px 0 0;font:800 14px var(--disp);font-stretch:112%;color:var(--fg2)}
+.grp+.list .it:first-child{border-top:0}
+.mv{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:12px 14px;border-radius:16px;border:1px dashed var(--line2);font-size:14px;color:var(--fg2)}
+.empty{margin:14px 0 0;padding:16px;border-radius:16px;background:var(--slab2);color:var(--fg2);font-size:15px}
+.water{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:14px;border-radius:18px;background:var(--slab2)}
+.water b{font-weight:800;font-stretch:110%}
+.water small{display:block;font:500 13px var(--mono);color:var(--mu)}
+.gl{display:flex;gap:4px}
+.gl button{width:40px;height:48px;display:grid;place-items:center;color:var(--dim)}
+.gl svg{width:22px;height:30px}
+.gl .f{opacity:0;transition:opacity .2s}
+.gl button[aria-pressed=true]{color:var(--fg)}
+.gl button[aria-pressed=true] .f{opacity:1}
+.rin{display:grid;gap:8px;margin-top:10px}
+.rin textarea{height:auto;min-height:96px;padding:12px 14px;resize:vertical;line-height:1.4}
+.nightP{margin:6px 0 0;color:var(--fg2);font-size:15px}
+</style>
+<main class="sec" id="secT" role="tabpanel" aria-labelledby="tbT" hidden>
+  <section class="card">
+    <div class="sh"><h2>Tarde</h2><button type="button" class="edit" data-edit="T" aria-pressed="false">Editar</button></div>
+    <div class="water" id="water"></div>
+    <div id="listT"></div>
+    <div id="edT" hidden></div>
+  </section>
+</main>
+
+<main class="sec" id="secN" role="tabpanel" aria-labelledby="tbN" hidden>
+  <section class="card">
+    <div class="sh"><h2>Ritual de noche</h2><button type="button" class="edit" data-edit="N" aria-pressed="false">Editar</button></div>
+    <p class="nightP" id="nightP"></p>
+    <div id="listN"></div>
+    <div id="edN" hidden></div>
+  </section>
+</main>
+
+<style>
+.ed{margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
+.ed h3{margin:0;font:800 16px var(--disp);font-stretch:112%}
+.ed .sub{font-size:14px;color:var(--mu)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.seg button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--fg);color:#000;border-color:var(--fg)}
+.endrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:8px 0;font-size:15px;color:var(--fg2)}
+.pri{list-style:none;margin:6px 0 0;padding:0}
+.pri li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"no nm or" "no mn or";gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.pri .no{grid-area:no;width:30px;height:30px;border-radius:50%;background:var(--fg);color:#000;display:grid;place-items:center;font:700 14px var(--mono)}
+.pri .nm{grid-area:nm;font-weight:800;font-stretch:108%;line-height:1.25}
+.pri .nm small{display:block;font-weight:500;font-size:13px;color:var(--mu);font-stretch:100%}
+.pri .mn{grid-area:mn;justify-self:start}
+.or{grid-area:or;display:flex;gap:2px}
+.or button{width:42px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--fg2)}
+.or button:disabled{opacity:.25;cursor:default}
+.or svg{width:18px;height:18px}
+.offs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.offs button{min-height:44px;padding:0 14px;border-radius:999px;border:1px dashed var(--line2);color:var(--fg2);font-weight:600;font-size:15px}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.add input,.add select{height:46px;border-radius:12px;border:1px solid var(--line2);background:#000;padding:0 12px;font-size:16px}
+.add input[name=n]{flex:1 1 11em}
+.add .pill{background:var(--fg);color:#000;border-color:var(--fg)}
+.er{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:8px 10px;align-items:center}
+.er input[type=time]{height:44px;border-radius:12px;border:1px solid var(--line2);background:#000;padding:0 8px;font:500 15px var(--mono);width:8.2em}
+.er b{font-weight:800;font-stretch:108%;line-height:1.25}
+.er .x{width:44px;height:44px;display:grid;place-items:center;color:var(--fg2)}
+.er .x svg{width:18px;height:18px}
+.dch{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dch button{height:38px;border-radius:10px;border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--mu)}
+.dch button[aria-pressed=true]{background:var(--slab2);border-color:var(--fg2);color:var(--fg)}
+.foot{margin:22px 4px 0;font-size:13px;color:var(--mu)}
+</style>
+<p class="foot">Win by Iker Córdova. Tu ritual sale de lo que tú definiste y de Monk Mode; escuela, gym, fútbol y noches salen de tu agenda de Notion. El amanecer se calcula para Tepic. Durante Blackout 25 (12 dic al 5 ene) el plan del día, tus números y tus checks se guardan en el mismo formato que tu app Blackout 25. Tus datos se quedan solo en este celular.</p>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center}
+.sheet .pan{width:min(760px,100%);max-height:92vh;overflow:auto;background:#0c0c0d;border:1px solid var(--line2);border-bottom:0;border-radius:28px 28px 0 0;padding:20px max(18px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));animation:sh .35s cubic-bezier(.2,.9,.1,1)}
+@keyframes sh{from{transform:translateY(40px);opacity:0}}
+.set .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.set .row>span:first-child,.set .row>label:first-child{flex:1 1 12em}
+.set select,.set input{height:46px;border-radius:12px;border:1px solid var(--line2);background:#000;padding:0 12px;font-size:16px}
+.set input[type=text]{flex:1 1 16em}
+.set small{display:block;color:var(--mu);font-size:13px}
+.sw{width:54px;height:44px;display:grid;place-items:center}
+.sw i{position:relative;width:46px;height:28px;border-radius:999px;background:#2a2a2e;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mu);transition:transform .2s}
+.sw[aria-pressed=true] i{background:var(--fg)}
+.sw[aria-pressed=true] i::after{transform:translateX(18px);background:#000}
+.inst{margin:14px 0 0;padding:14px;border-radius:16px;background:var(--slab2);font-size:14px;color:var(--fg2)}
+</style>
+<div class="sheet" id="sheet" hidden>
+  <div class="pan set" role="dialog" aria-label="Ajustes" aria-modal="true">
+    <div class="sh"><h2 style="font:900 24px var(--disp);font-stretch:120%;margin:0">Ajustes</h2><button type="button" class="pill" id="closeSheet">Listo</button></div>
+    <div class="row" style="margin-top:12px"><span>Hora meta para despertar</span><span class="stp"><button type="button" data-tgt="-15" aria-label="15 minutos antes">−</button><span id="tgtV">5:00</span><button type="button" data-tgt="15" aria-label="15 minutos después">+</button></span></div>
+    <div class="row"><label for="cSleep">Horas de sueño<small>Con esto se calcula tu ritual de noche</small></label><select id="cSleep"><option value="7">7 h</option><option value="7.5">7.5 h</option><option value="8">8 h</option></select></div>
+    <div class="row"><span>Báscula y foto diarias<small>Del reto. Apágalo cuando termine.</small></span><button type="button" class="sw" id="basBtn" aria-pressed="true" aria-label="Báscula y foto"><i></i></button></div>
+    <div class="row"><label for="cFocus">En qué va tu deep work</label><input type="text" id="cFocus" autocomplete="off"></div>
+    <div class="row"><span>Reto<small>Se muestra arriba con el día en que vas</small></span><span style="display:flex;gap:6px;flex-wrap:wrap"><input type="date" id="rFrom" aria-label="Inicio del reto"><input type="date" id="rTo" aria-label="Fin del reto"></span></div>
+    <div class="row"><span>Blackout 25<small>Durante el reto, Win usa el plan del día de Blackout 25</small></span><button type="button" class="sw" id="bxBtn" aria-pressed="true" aria-label="Blackout 25"><i></i></button></div>
+    <div class="row"><label for="bxIni">Inicio de Blackout 25</label><input type="date" id="bxIni"></div>
+    <div class="row" style="display:block"><span>Pasar datos entre Win y Blackout 25<small>En iPhone cada app instalada guarda sus datos aparte. En Blackout 25 ve a Ajustes → Respaldo, copia y pégalo aquí.</small></span>
+      <textarea id="bxImp" rows="3" placeholder="Pega aquí el respaldo de Blackout 25" aria-label="Respaldo de Blackout 25" style="width:100%;margin-top:10px;border-radius:12px;border:1px solid var(--line2);background:#000;padding:10px 12px;font-size:16px;resize:vertical"></textarea>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="pill" id="bxImpBtn">Traer de Blackout 25</button><button type="button" class="pill" id="bxExpBtn">Copiar para Blackout 25</button></div>
+      <small id="bxMsg" style="display:block;margin-top:8px;color:var(--fg2)"></small></div>
+    <div class="row"><span>Empezar este día desde cero</span><button type="button" class="pill" id="resetBtn">Reiniciar día</button></div>
+    <div class="inst" id="inst"><b>Instálala como app.</b> iPhone: en Safari toca Compartir y luego "Agregar a inicio". Android: en Chrome toca el menú ⋮ y luego "Instalar app". Así abre en pantalla completa y funciona sin internet.</div>
+  </div>
+</div>
+
+<script>setTimeout(function(){var s=document.getElementById('splash'),a=document.getElementById('app');if(s&&!s.classList.contains('out')){s.remove();a&&a.classList.add('in');}},3200);</script>
+<script>
+{
+/* ---------- base ---------- */
+const NAME = 'Iker', LAT = 21.5042, LON = -104.8946, TZ = -7;
+const DN = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const DS = ['D','L','M','M','J','V','S'];
+const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const FUT = [2, 4];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const pad = n => String(n).padStart(2, '0');
+const nrm = m => ((Math.round(m) % 1440) + 1440) % 1440;
+const fmt = (m, ap) => { m = nrm(m); const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + pad(m % 60) + (ap ? (h < 12 ? ' am' : ' pm') : ''); };
+const apOf = m => nrm(m) < 720 ? 'am' : 'pm';
+const dur = m => { m = Math.max(0, Math.round(m)); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + r + ' min' : ''); };
+const toM = s => { const p = String(s || '').split(':').map(Number); return (p[0] || 0) * 60 + (p[1] || 0); };
+const toS = m => { m = nrm(m); return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+const dk = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const pd = s => { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const nowM = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+const sk = t => t < 240 ? t + 1440 : t;
+const uid = () => 'u' + Date.now().toString(36) + Math.floor(Math.random() * 99);
+const IC = {
+  ck: '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  dn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  gl: '<svg viewBox="0 0 22 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 2h18l-2.2 25H4.2z"/><path class="f" d="M3.4 11h15.2l-1.7 15H5.1z" fill="currentColor" stroke="none"/></svg>'
+};
+const ckBtn = (key, on, label, attr) => '<button type="button" class="ck" ' + (attr || 'data-ck') + '="' + esc(key) + '" aria-pressed="' + !!on + '" aria-label="Marcar ' + esc(label) + '">' + IC.ck + '</button>';
+
+/* ---------- ritual de mañana y prioridades ---------- */
+const NN = {
+  despertar: ['Pies al suelo', 'Sin posponer la alarma. Luz prendida y fuera de la cama.'],
+  bascula: ['Báscula y foto', 'En ayunas, antes del agua. Foto del reto: misma luz, mismo lugar.'],
+  agua: ['Medio litro de agua', '500 ml de una vez. Primer vaso de tus 3 litros.'],
+  caminar: ['Caminar 15 minutos', ''],
+  ducha: ['Baño de agua fría', 'Fría desde el inicio. Respira lento por la nariz: es tu "algo incómodo" del día.'],
+  skincare: ['Skincare', 'Limpieza, hidratante y bloqueador si vas a salir de día.'],
+  dientes: ['Lavar dientes', 'Dos minutos completos.']
+};
+const LIB = {
+  plan: ['Revisa tus 3 no negociables', 'Escríbelos arriba si no lo hiciste anoche. El 1 va primero.', 5, 0],
+  deep: ['Deep work', '', 60, 25],
+  lectura: ['Lectura', 'Pan Diario y un capítulo de tu libro. Celular en otro cuarto.', 15, 10],
+  contenido: ['Contenido para tu marca', 'Graba o edita un video. Si grabaste la caminata, úsala.', 30, 15],
+  prospeccion: ['Prospección Vantia', 'Lista de negocios, mensajes y propuestas listas para mandar.', 30, 15],
+  estudio: ['Estudiar para la escuela', 'Tareas o repaso de lo que toca hoy.', 30, 15],
+  journal: ['Journaling', '3 gratitudes, lo que vas a hacer bien hoy y lo que mejoras.', 10, 5],
+  meditar: ['Meditación', 'Sentado, ojos cerrados, respiración lenta por la nariz.', 10, 5],
+  cardio: ['Cardio extra', 'Caminadora inclinada, bici o correr.', 30, 15],
+  mealprep: ['Meal prep', 'Proteínas y arroz de la semana.', 90, 45]
+};
+const ORDER = Object.keys(LIB);
+const DEFP = {
+  wk: { end: 450, on: { plan: 5, deep: 60, lectura: 15, contenido: 30 } },
+  sat: { end: 690, on: { plan: 5, deep: 120, lectura: 20, contenido: 30 } },
+  sun: { end: 600, on: { plan: 5, lectura: 30, mealprep: 90 } }
+};
+const PNAME = { wk: 'Entre semana', sat: 'Sábado', sun: 'Domingo' };
+const pkOf = dow => dow === 6 ? 'sat' : dow === 0 ? 'sun' : 'wk';
+function defProf(pk) { const d = DEFP[pk], on = Object.keys(d.on); return { end: d.end, blocks: on.concat(ORDER.filter(k => !on.includes(k))).map(k => ({ k, on: !!d.on[k], min: d.on[k] || LIB[k][2] })) }; }
+function normProf(p, pk) {
+  if (!p || !Array.isArray(p.blocks)) return defProf(pk);
+  p.blocks = p.blocks.filter(b => b && (LIB[b.k] || (b.c && b.n)));
+  for (const k of ORDER) if (!p.blocks.some(b => b.k === k)) p.blocks.push({ k, on: false, min: LIB[k][2] });
+  if (typeof p.end !== 'number') p.end = DEFP[pk].end;
+  p.blocks = p.blocks.filter(b => b.on).concat(p.blocks.filter(b => !b.on));
+  return p;
+}
+const info = b => LIB[b.k] ? { n: LIB[b.k][0], d: b.k === 'deep' ? 'Sin celular: ' + cfg.focus + '. Empieza por tu no negociable 1.' : LIB[b.k][1], fl: LIB[b.k][3] } : { n: b.n, d: 'Tu bloque. Celular lejos.', fl: Math.max(5, Math.round(b.min / 2)) };
+
+/* ---------- tarde y noche (de su agenda de Notion) ---------- */
+const L5 = [1, 2, 3, 4, 5], ALL = [0, 1, 2, 3, 4, 5, 6];
+const DEF_T = [
+  { id: 'comer', n: 'Llegar y comer', d: 'Proteína primero. Nada de refresco ni postre.', t: 930, days: L5 },
+  { id: 'gym', n: 'Gym: pesas', d: 'Sesión intensa, sin celular entre series. Te bañas ahí.', t: 960, days: [1, 3, 5] },
+  { id: 'clientes', n: 'Pendientes urgentes de clientes', d: 'Lo de Vantia que no puede esperar.', t: 960, days: [2, 4] },
+  { id: 'futbol', n: 'Entrenamiento de fútbol', d: 'Lleva agua. Cuenta para tus pasos.', t: 1020, days: [2, 4] },
+  { id: 'prosp', n: 'Prospección y llamadas', d: 'Negocios de tu lista: mensajes y llamadas.', t: 690, days: [6] },
+  { id: 'gymsab', n: 'Gym: pesas', d: 'Sesión intensa, sin celular entre series.', t: 780, days: [6] },
+  { id: 'pasos', n: '10,000 pasos', d: 'Revisa tu contador. Si te faltan, sal a caminar.', t: 1110, days: ALL }
+];
+const DEF_N = [
+  { id: 'ducha', n: 'Ducha', d: 'Después del fútbol.', t: 1110, days: [2, 4] },
+  { id: 'proy', n: 'Entrega de proyectos activos', d: 'Avanza y entrega lo de tus clientes de Vantia.', t: 1140, days: [1, 3, 5] },
+  { id: 'cena', n: 'Cena', d: 'Proteína y verdura. Nada de postre.', t: 1185, days: [0, 1, 3, 5, 6] },
+  { id: 'cena2', n: 'Cena', d: 'Proteína y verdura. Nada de postre.', t: 1140, days: [2, 4] },
+  { id: 'tarea', n: 'Tarea escolar', d: 'Lo de mañana primero.', t: 1205, days: [1, 3, 5] },
+  { id: 'tarea2', n: 'Tarea', d: 'Lo de mañana primero.', t: 1170, days: [2, 4] },
+  { id: 'prod', n: 'Desarrollo de producto', d: 'Tiendas de dropshipping o tus apps.', t: 1200, days: [2, 4] },
+  { id: 'semana', n: 'Planear la semana', d: 'Prospectos, pendientes y comidas de la semana.', t: 1200, days: [0] }
+];
+
+/* ---------- configuración ---------- */
+let cfg = ld('win-cfg') || {};
+cfg = Object.assign({ target: 300, sleep: 7.5, focus: 'Paquetes Vantia: prospectos, propuestas y seguimiento', bascula: true, reto: { from: '2026-11-16', to: '2026-12-31' }, prof: {}, T: null, N: null }, cfg);
+for (const pk of ['wk', 'sat', 'sun']) cfg.prof[pk] = normProf(cfg.prof[pk], pk);
+if (!Array.isArray(cfg.T)) cfg.T = DEF_T.map(x => Object.assign({}, x, { days: x.days.slice() }));
+if (!Array.isArray(cfg.N)) cfg.N = DEF_N.map(x => Object.assign({}, x, { days: x.days.slice() }));
+const saveCfg = () => sv('win-cfg', cfg);
+
+/* ---------- Blackout 25: mismo formato que su app Blackout 25 (clave b25) ---------- */
+const B_S = {
+z:[['z1','','Pésate y guarda tu peso inicial','En Ajustes, al final.'],
+['z2','','Fotos de inicio: frente, lado y espalda','Misma luz y lugar que el día 25.'],
+['z3','','Saca de tu alcance refrescos y postres',''],
+['z4','','Lista de 50 negocios para contactar',''],
+['z5','','Mensaje a tus prospectos calientes','Avísales que cierras tu agenda de diciembre.'],
+['z6','','Compra la comida de la semana',''],
+['z7','','Graba tu video de arranque',''],
+['z8','','Dormir a las 22:00','']],
+n:[['n1','05:50','Despierta sin snooze','Báscula en ayunas y foto de progreso.'],
+['n2','06:00','Caminata 15 min + ½ L de agua',''],
+['n3','06:20','Baño frío, skincare y dientes',''],
+['n4','06:40','Planea el día','Escribe tus 3 no negociables.'],
+['n5','07:00','Ventas: 15 contactos nuevos','Mensajes o llamadas. Calientes primero.'],
+['n6','09:00','Demo o propuesta','Para tu prospecto más caliente.'],
+['n7','10:30','Calle: visita 5 negocios',''],
+['n8','12:30','Comida 1',''],
+['n9','13:15','Contenido: graba y publica',''],
+['n10','14:30','Seguimientos y cierres','10 mensajes. Pide la decisión.'],
+['n11','16:00','Comida 2',''],
+['n12','16:30','Lectura 30 min',''],
+['n13','18:00','Gym','Tu rutina del día.'],
+['n14','19:45','Cena',''],
+['n15','20:15','Cierra tus 10,000 pasos',''],
+['n16','20:45','Registra tus números','Y deja todo listo para mañana.'],
+['n17','21:15','Pantallas fuera','Lectura en cama.'],
+['n18','22:00','Dormir','']],
+b:[['b1','05:30','Despierta sin snooze','Báscula en ayunas, foto y ½ L de agua.'],
+['b2','05:45','Gym 1: cardio en ayunas + abs','Intensidad baja-media. Tu rutina.',45],
+['b3','06:40','Baño de agua helada','3 a 5 min. Sal si te mareas. Después: skincare y dientes.',5],
+['b4','07:10','Planea el día','3 no negociables. Celular a otro cuarto.'],
+['b5','07:30','Deep Work 1','Una sola tarea. Cero celular, cero redes.',90],
+['b6','09:00','Ventas: 15 contactos','Calientes primero.',45],
+['b7','10:00','Calle: visita 5 negocios','Lo único fuera del cuarto, además del gym.'],
+['b8','12:00','Comida 1','Pesada en báscula y anotada.'],
+['b9','12:45','Deep Work 2','Lo que más mueve tus ventas hoy.',90],
+['b10','14:15','Contenido: graba y publica','',45],
+['b11','15:00','Seguimientos y cierres','10 mensajes. Pide la decisión.',45],
+['b12','16:00','Comida 2','Pesada y anotada.'],
+['b13','16:30','Deep Work 3','Termina lo que empezaste.',75],
+['b14','17:45','Pre-entreno',''],
+['b15','18:00','Gym 2: pesas','Tu rutina del día. Aquí va toda la intensidad.',75],
+['b16','19:30','Cena post-gym','Pesada y anotada.'],
+['b17','20:00','Lectura: 1 capítulo','En papel, sin celular.'],
+['b18','20:30','Registra números y macros','Cierra tus 10,000 pasos y deja todo listo.'],
+['b19','21:00','Pantallas fuera',''],
+['b20','21:30','Dormir','8 horas. Sin esto, lo demás no funciona.']],
+e:[['e1','','Báscula + foto','2 minutos.'],
+['e2','','8,000 pasos o 15 min de caminata',''],
+['e3','','Come según tu plan','Cero bebidas azucaradas.'],
+['e4','','5 contactos de venta','Desde el celular.'],
+['e5','','Publica algo','Aunque sea corto.'],
+['e6','','Registra tus números',''],
+['e7','','Dormir antes de las 23:00','']],
+f:[['f1','Mañana','Rutina de mañana completa','Báscula, caminata y baño frío.'],
+['f2','Temprano','Gym antes del evento',''],
+['f3','Día','Come según tu plan hasta la cena',''],
+['f4','Cena','Un plato, sin repetir',''],
+['f5','Cena','Cero refresco y cero alcohol',''],
+['f6','Noche','Publica algo de la fecha',''],
+['f7','Después','Al día siguiente, Modo Normal','Sin compensar con ayunos extremos.']]};
+const B_NOTE = {z:'Hoy preparas todo. Mañana arranca el Día 1.',n:'Si algo se rompe, cambia a Emergencia: nunca a cero.',b:'Dos gym, tres Deep Work, solo agua y todo pesado. Si un día no da, baja a Normal: nunca a cero.',e:'Solo mínimos. Un día así no rompe el reto; dos seguidos sí.',f:'Fecha especial: la disfrutas sin tirar el trabajo de la semana.'};
+const B_FIESTA = ['12-24', '12-25', '12-31', '01-01'];
+const B_DEF = { inicio: '2026-12-12', pesoIni: 90, metaPeso: 85, metaVentas: 10000, tc: 17.5, metaVideos: 25, segIni: 0, metaSeg: 1000, modoDef: 'n', metaP: 195, metaC: 205, metaG: 75, metaAgua: 3.5 };
+const B_CP = [[7, 2500, 88.6, 7], [14, 5000, 87.2, 14], [21, 8000, 85.8, 21], [25, 10000, 85, 25]];
+const B_MODO = { z: 'Día 0', n: 'Modo Normal', b: 'Modo Bestia', e: 'Emergencia', f: 'Fiesta' };
+const B_NN = ['n1', 'n2', 'n3', 'b1', 'b3'];
+const B_FSEC = { 'Mañana': 'M', 'Temprano': 'M', 'Día': 'T', 'Cena': 'N', 'Noche': 'N', 'Después': 'N' };
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-MX');
+let bHad = false, bx = null;
+function bLoad() {
+  let o = null; try { o = JSON.parse(localStorage.getItem('b25') || 'null'); } catch (e) {}
+  if (o && typeof o === 'object') bHad = true; else o = {};
+  return { cfg: Object.assign({}, B_DEF, o.cfg && typeof o.cfg === 'object' ? o.cfg : {}), dias: o.dias && typeof o.dias === 'object' ? o.dias : {}, pros: Array.isArray(o.pros) ? o.pros : [] };
+}
+let BX = bLoad();
+const bSave = () => { sv('b25', { cfg: BX.cfg, dias: BX.dias, pros: BX.pros }); bHad = true; };
+const bKey = n => 'd' + pad(n);
+const bN = d => Math.round((d - pd(BX.cfg.inicio)) / 864e5) + 1;
+const bDay = n => BX.dias[bKey(n)] || {};
+const bGet = n => { const k = bKey(n); return BX.dias[k] || (BX.dias[k] = { k }); };
+function bModo(n, d) { if (n < 1) return 'z'; const m = bDay(n).modo; if (B_S[m] && m !== 'z') return m; const s = pad(d.getMonth() + 1) + '-' + pad(d.getDate()); return B_FIESTA.includes(s) ? 'f' : (BX.cfg.modoDef === 'b' ? 'b' : 'n'); }
+function bCtx(date) {
+  if (cfg.b25 === false) return null;
+  let n; try { n = bN(date); } catch (e) { return null; }
+  if (!Number.isFinite(n) || n < 0 || n > 25) return null;
+  const modo = bModo(n, date);
+  const items = B_S[modo].map(x => { const t = x[1] && /^\d\d:\d\d$/.test(x[1]) ? toM(x[1]) : null;
+    return { key: 'b:' + x[0], id: x[0], t, n: x[2], d: x[3] || '', tm: x[4] || (x[0] === 'n2' ? 15 : 0), sec: t != null ? (t < 720 ? 'M' : t < 1140 ? 'T' : 'N') : (B_FSEC[x[1]] || 'M'), nn: B_NN.includes(x[0]) || modo === 'e' }; });
+  return { n, modo, items, k: bKey(n) };
+}
+function bTotals(upto) { let usd = 0, vid = 0, peso = null; for (let i = 0; i <= upto; i++) { const d = bDay(i); usd += (+d.usd || 0) + (+d.venta || 0) / (+BX.cfg.tc || 17.5); if (d.video && i > 0) vid++; if (+d.peso) peso = +d.peso; } return { usd, vid, peso }; }
+const isD = k => { if (bx && String(k).startsWith('b:')) { const c = bDay(bx.n).checks; return !!(c && c[String(k).slice(2)]); } return !!(st && st.done[k]); };
+function setD(k, v) { if (bx && String(k).startsWith('b:')) { const d = bGet(bx.n); d.checks = d.checks || {}; if (v) d.checks[String(k).slice(2)] = 1; else delete d.checks[String(k).slice(2)]; bSave(); } else st.done[k] = v; }
+function buildB(date, start) {
+  const its = bx.items, M = its.filter(x => x.sec === 'M'), Tf = its.filter(x => x.sec === 'T' && x.t != null);
+  const firstT = Tf.length ? Tf[0].t : 750, timed = M.filter(x => x.t != null), bw = timed.length ? timed[0].t : null;
+  const delay = bw != null && st.wake != null ? Math.max(0, start - bw) : 0;
+  const out = [], later = [];
+  M.forEach((x, i) => {
+    const nx = M[i + 1], ut = x.t == null;
+    const it = { id: x.key, n: x.n, d: x.d, tm: x.tm, nn: x.nn, ut, min: ut ? 10 : Math.max(1, ((nx && nx.t != null ? nx.t : firstT) - x.t)), at: ut ? null : x.t + delay };
+    if (st.later[x.key]) { later.push(Object.assign(it, { user: 1, d: 'Lo moviste para más tarde.' })); return; }
+    if (!ut && it.at >= firstT) { later.push(Object.assign(it, { d: 'No entró en la mañana.' + (x.d ? ' ' + x.d : '') })); return; }
+    out.push(it);
+  });
+  let t = out.length && !out[0].ut ? out[0].at : start;
+  for (const o of out) { if (o.ut) o.at = t; t = o.at + o.min; }
+  return { out, later, mode: 'bx', bm: bx.modo, bw, delay, W: firstT - start, end: firstT, last: t, free: 0, sr: sunrise(date), wk: false, pk: 'b', fit: 0, total: 0, start: out.length ? out[0].at : start, short: 0 };
+}
+function bLists() {
+  const T = bx.items.filter(x => x.sec === 'T').map(x => ({ key: x.key, t: x.t ?? 900, ut: x.t == null, n: x.n, d: x.d }));
+  const reg = bx.items.find(x => /^Registra/.test(x.n)), base = reg && reg.t != null ? reg.t : 1250;
+  const ex = ritualN(sel).filter(x => x.key === 'r:nn' || x.key === 'r:jr').map((x, i) => Object.assign({}, x, { t: base + 5 + i * 5 }));
+  const N = bx.items.filter(x => x.sec === 'N').map(x => ({ key: x.key, t: x.t ?? 1260, ut: x.t == null, n: x.n, d: x.d })).concat(ex);
+  return { T: T.sort((a, b) => sk(a.t) - sk(b.t)), N: N.sort((a, b) => sk(a.t) - sk(b.t)) };
+}
+
+function sunrise(d) {
+  const r = Math.PI / 180, N = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 0)) / 864e5);
+  const g = 2 * Math.PI / 365 * (N - 1);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const de = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const ha = Math.acos(Math.cos(90.833 * r) / (Math.cos(LAT * r) * Math.cos(de)) - Math.tan(LAT * r) * Math.tan(de)) / r;
+  return 720 - 4 * (LON + ha) - eq + TZ * 60;
+}
+
+/* ---------- el plan de la mañana ---------- */
+function build(date, start) { return bx ? buildB(date, start) : buildWin(date, start); }
+function buildWin(date, start) {
+  const dow = date.getDay(), pk = pkOf(dow), P = cfg.prof[pk], wk = pk === 'wk', fut = FUT.includes(dow);
+  const out = [], later = [], end = P.end, W = end - start;
+  const item = (id, min, tm, nn, n, d) => ({ id, min, tm: tm || 0, nn, n, d });
+  const salD = 'Uniforme, mochila y botella llena: hoy son 3 litros.' + (fut ? ' Lleva la maleta del fútbol.' : '');
+  let mode, core, salMin = 0;
+  const fullMin = cfg.bascula ? 33 : 31;
+  if (!wk || W >= fullMin + 8) { core = [['despertar', 1], ['bascula', 2], ['agua', 1], ['caminar', 15, 15], ['ducha', 6, 5], ['skincare', 4], ['dientes', 3]]; salMin = wk ? 8 : 0; }
+  else if (W >= 30) { mode = 'rapido'; core = [['bascula', 1], ['agua', 1], ['caminar', 15, 15], ['ducha', 4, 3], ['skincare', 2], ['dientes', 2]]; salMin = 5; }
+  else if (W >= 15) { mode = 'expres'; core = [['bascula', 1], ['agua', 1], ['ducha', 4, 3], ['skincare', 2], ['dientes', 2]]; salMin = 5;
+    later.push(item('caminar', 15, 15, 1, NN.caminar[0], 'En cuanto llegues de la escuela. Se mueve, no se borra.')); }
+  else { mode = 'minimo'; core = [['agua', 1], ['ducha', 3, 2], ['skincare', 1], ['dientes', 2]]; salMin = Math.max(3, Math.min(5, W - 7));
+    later.push(item('caminar', 15, 15, 1, NN.caminar[0], 'En cuanto llegues de la escuela.'));
+    if (cfg.bascula) later.push(item('bascula', 1, 0, 1, NN.bascula[0], 'Al llegar a casa: foto del reto y báscula sin comer.')); }
+  for (const [id, min, tm] of core) {
+    if (id === 'bascula' && !cfg.bascula) continue;
+    const it = item(id, min, tm, 1, NN[id][0], NN[id][1]);
+    if (st.later[id] && id !== 'despertar') later.push(Object.assign(it, { user: 1, d: 'Lo moviste para más tarde.' })); else out.push(it);
+  }
+  let rem = W - out.reduce((a, s) => a + s.min, 0) - salMin;
+  const on = P.blocks.filter(b => b.on);
+  if (st.em) mode = 'emerg';
+  for (const b of on) {
+    const f = info(b), it = item(b.k, b.min, b.min, 0, f.n, f.d);
+    if (mode) { if (mode !== 'emerg') later.push(Object.assign(it, { d: 'No entró en la mañana. Hazlo en la tarde.' })); continue; }
+    if (st.later[b.k]) { later.push(Object.assign(it, { user: 1, d: 'Lo moviste para más tarde.' })); continue; }
+    if (rem >= b.min) { out.push(it); rem -= b.min; }
+    else if (f.fl && rem >= f.fl) { it.min = it.tm = rem; it.short = 1; it.d = b.k === 'deep' ? 'Versión de ' + rem + ' min sin celular: ' + cfg.focus + '.' : 'Versión corta (tu meta es ' + dur(b.min) + '). Lo demás en la tarde.'; out.push(it); rem = 0; }
+    else later.push(Object.assign(it, { d: 'No entró en la mañana. Hazlo en la tarde.' }));
+  }
+  for (const it of out) if (it.id === 'plan') it.tm = 0;
+  const fit = on.filter(b => out.some(s => s.id === b.k)).length;
+  if (!mode) mode = wk ? (fit === on.length ? 'completa' : 'enfocada') : pk === 'sat' ? 'sabado' : 'domingo';
+  let t = start;
+  for (const s of out) { s.at = t; t += s.min; }
+  if (wk) { const sal = item('salida', salMin, 0, 0, 'Vestirte, mochila y botella', salD); sal.at = Math.max(t, end - salMin); out.push(sal); t = sal.at + sal.min; }
+  const sr = sunrise(date), cw = out.find(s => s.id === 'caminar');
+  if (cw) cw.d = 'Ropa deportiva y sal ya. Celular en la bolsa o graba un clip para tu marca. ' + (cw.at >= sr - 5 ? 'Ya salió el sol: estos 15 min cuentan como tu sol del día.' : 'Aún es de noche (el sol sale a las ' + fmt(sr) + '): tu sol de 15 min va antes de las 10 am.');
+  return { out, later, mode, W, end, last: t, free: Math.max(0, rem), sr, wk, pk, fit, total: on.length, start, short: out.filter(s => s.short).length };
+}
+const MODES = {
+  completa: p => ['Mañana completa', 'Tienes ' + dur(p.W) + ' antes de salir a las ' + fmt(p.end) + '. Entran todas tus prioridades' + (p.short ? ' (' + (p.short === 1 ? 'una' : p.short) + ' en versión corta).' : '.')],
+  enfocada: p => ['Mañana enfocada', dur(p.W) + ' antes de salir. Entran ' + p.fit + ' de ' + p.total + ' prioridades; lo demás pasa a la tarde.'],
+  rapido: p => ['Modo rápido', 'Solo ' + dur(p.W) + ': ritual compacto. Tus prioridades pasan a la tarde.'],
+  expres: p => ['Modo exprés', dur(p.W) + ' para salir. La caminata pasa a la tarde, no se borra.'],
+  minimo: p => ['Mínimo vital', p.W > 0 ? 'Agua, agua fría, skincare, dientes y sal. Lo demás en la tarde.' : 'Ya es hora de salir. Agua, agua fría, dientes y vámonos.'],
+  emerg: p => ['Plan de emergencia', 'Día fuera de lo normal: hoy solo cuenta tu ritual.'],
+  sabado: p => ['Sábado de construcción', 'Sin escuela. Entran ' + p.fit + ' de ' + p.total + ' prioridades antes de las ' + fmt(p.end, 1) + '.'],
+  bx: p => ['Blackout 25 · ' + B_MODO[p.bm], (p.delay > 10 ? 'Te levantaste ' + dur(p.delay) + ' después: tu mañana se recorre y lo que no entra pasa a la tarde. ' : '') + B_NOTE[p.bm]],
+  domingo: p => ['Domingo de descanso', 'Entran ' + p.fit + ' de ' + p.total + ' prioridades antes de las ' + fmt(p.end, 1) + '. Sin prisa.']
+};
+
+/* ---------- tarde y noche del día ---------- */
+function ritualN(date) {
+  const bed = cfg.target - cfg.sleep * 60, nd = addD(date, 1), ndw = nd.getDay(), school = pkOf(ndw) === 'wk';
+  const prep = school ? 'Ropa deportiva y tenis junto a la cama, botella de 500 ml llena, mochila y uniforme' + (FUT.includes(ndw) ? ', y la maleta del fútbol.' : '.') : 'Ropa deportiva y tenis junto a la cama y botella de 500 ml llena.';
+  return [
+    { key: 'r:prep', t: bed - 60, n: 'Deja listo el ' + DN[ndw].toLowerCase(), d: prep, r: 1 },
+    { key: 'r:nn', t: bed - 50, n: 'Tus 3 no negociables de mañana', d: 'Escríbelos aquí. Mañana amaneces sabiendo qué atacar.', r: 1, x: 'nn' },
+    { key: 'r:jr', t: bed - 40, n: 'Journal', d: '3 gratitudes, lo que hiciste bien y lo que mejoras.', r: 1, x: 'jr' },
+    { key: 'r:cel', t: bed - 30, n: 'Celular apagado', d: 'Y fuera del cuarto. Alarma a las ' + fmt(cfg.target) + ', lejos de la cama.', r: 1 },
+    { key: 'r:lect', t: bed - 25, n: 'Lectura en la cama', d: 'Un capítulo, sin pantallas.', r: 1 },
+    { key: 'r:dormir', t: bed, n: 'Dormir', d: cfg.sleep + ' h para despertar a las ' + fmt(cfg.target) + '.', r: 1 }
+  ];
+}
+const userItems = (sec, dow) => cfg[sec].filter(x => x.days.includes(dow)).map(x => ({ key: sec.toLowerCase() + ':' + x.id, t: x.t, n: x.n, d: x.d || '' }));
+
+/* ---------- estado ---------- */
+let sel, manual = false, st, plan, pe, tab = 'M', editing = null, nnEdit = null, actx = null, wl = null;
+const today = () => { const r = new Date(); return new Date(r.getFullYear(), r.getMonth(), r.getDate()); };
+const isToday = () => dk(sel) === dk(new Date());
+const blank = () => ({ wake: null, re: null, done: {}, later: {}, nn: ['', '', ''], nnd: [false, false, false], em: false, timer: null, won: false, water: 0, jr: '' });
+const dayKey = d => 'win-d-' + dk(d);
+function loadDay() { st = Object.assign(blank(), ld(dayKey(sel)) || {}); for (const k of ['done', 'later']) st[k] = st[k] || {}; if (!Array.isArray(st.nn)) st.nn = ['', '', '']; if (!Array.isArray(st.nnd)) st.nnd = [false, false, false]; pe = pkOf(sel.getDay()); nnEdit = null; }
+function save() { sv(dayKey(sel), st); }
+const wakeOf = () => st.wake ?? cfg.target;
+const startOf = () => st.re ?? wakeOf();
+const cur = () => plan.out.find(s => !isD(s.id));
+const autoTab = () => { if (!isToday()) return 'M'; const h = new Date().getHours(); return h >= 4 && h < 12 ? 'M' : h >= 12 && h < 19 ? 'T' : 'N'; };
+function wonOf() {
+  const nnOk = st.nn.every((x, i) => !x.trim() || st.nnd[i]);
+  if (bx) { const ks = bx.items.map(x => x.key); return ks.length > 0 && ks.filter(k => isD(k)).length / ks.length >= 0.7 && nnOk; }
+  const rit = plan.out.concat(plan.later).filter(s => s.nn);
+  return rit.length > 0 && rit.every(s => isD(s.id)) && nnOk;
+}
+function streak() {
+  let n = 0, d = today(); const t = ld(dayKey(d)); if (!(t && t.won)) d = addD(d, -1);
+  for (let i = 0; i < 400; i++) { const x = ld(dayKey(d)); if (x && x.won) { n++; d = addD(d, -1); } else break; }
+  return n;
+}
+
+/* ---------- render ---------- */
+function render() {
+  bx = bCtx(sel);
+  plan = build(sel, startOf());
+  const w = wonOf(); if (w !== !!st.won) { st.won = w; save(); }
+  renderHead(); renderNN(); renderBX(); renderTabs(); renderM(); renderT(); renderN(); tick();
+}
+
+function renderHead() {
+  const dow = sel.getDay(), h = new Date().getHours();
+  $('#greet').textContent = (h >= 4 && h < 12 ? 'Buenos días, ' : h >= 12 && h < 19 ? 'Buenas tardes, ' : 'Buenas noches, ') + NAME;
+  $('#dayT').textContent = DN[dow] + ' ' + sel.getDate() + ' de ' + MES[sel.getMonth()];
+  const tg = [];
+  if (st.won) tg.push(['Día ganado', 'g']);
+  const td = today(); if (dk(sel) !== dk(td)) tg.push([dk(sel) === dk(addD(td, 1)) ? 'Vista de mañana' : sel < td ? 'Día pasado' : 'Vista previa']);
+  if (bx) tg.push([bx.n ? 'Blackout 25 · día ' + bx.n + ' de 25' : 'Blackout 25 · día 0', 'g']);
+  else try { const a = pd(cfg.reto.from), b = pd(cfg.reto.to); if (sel >= a && sel <= b) { const n = Math.round((b - a) / 864e5) + 1, i = Math.round((sel - a) / 864e5) + 1; tg.push(['Reto ' + n + ' días · día ' + i]); } } catch (e) {}
+  if (plan.wk) tg.push(['Escuela hasta 3:30']);
+  if (!bx && FUT.includes(dow)) tg.push(['Fútbol']);
+  tg.push(['Amanecer ' + fmt(plan.sr)]);
+  $('#tags').innerHTML = tg.map(x => '<span class="tag' + (x[1] ? ' ' + x[1] : '') + '">' + esc(x[0]) + '</span>').join('');
+  const mon = addD(today(), -((today().getDay() + 6) % 7));
+  $('#week').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addD(mon, i), x = ld(dayKey(d)), isT = dk(d) === dk(today());
+    return '<button type="button" data-day="' + dk(d) + '" class="' + (isT ? 'today' : '') + '" aria-pressed="' + (dk(d) === dk(sel)) + '" aria-label="' + DN[d.getDay()] + ' ' + d.getDate() + '">' + DS[d.getDay()] + '<small>' + d.getDate() + '</small><i class="' + (x && x.won ? 'w' : '') + '"></i></button>'; }).join('');
+  const n = streak();
+  $('#strk').innerHTML = 'Racha <b>' + n + '</b>';
+}
+
+function renderNN() {
+  const filled = st.nn.some(x => x.trim()), edit = nnEdit ?? !filled;
+  const done = st.nn.filter((x, i) => x.trim() && st.nnd[i]).length, tot = st.nn.filter(x => x.trim()).length;
+  const head = '<div class="sh"><h2>Tus 3 no negociables</h2>' + (edit ? '' : '<button type="button" class="edit" data-nnedit="1">Editar</button>') + '</div>';
+  if (edit) {
+    $('#nnCard').innerHTML = head + '<p class="sub">Lo que hoy sí o sí se hace. Cúmplelos con tu ritual y el día es tuyo.</p><div class="nnin">' +
+      [0, 1, 2].map(i => '<label><span>' + (i + 1) + '</span><input id="nn' + i + '" data-nni="' + i + '" maxlength="80" autocomplete="off" value="' + esc(st.nn[i]) + '" placeholder="' + ['El más importante', 'El segundo', 'El tercero'][i] + '"></label>').join('') +
+      '</div><div class="nnf"><span>Puedes dejarlos escritos desde la noche anterior.</span><button type="button" class="pill w" data-nnok="1">Listo</button></div>';
+  } else {
+    $('#nnCard').innerHTML = head + '<ol class="nnl">' + st.nn.map((x, i) => x.trim() ? '<li class="nni' + (st.nnd[i] ? ' dn' : '') + '"><span class="no">' + (i + 1) + '</span><b>' + esc(x) + '</b>' + ckBtn(String(i), st.nnd[i], x, 'data-nn') + '</li>' : '').join('') + '</ol>' +
+      '<div class="nnf"><span>' + done + ' de ' + tot + ' cumplidos</span>' + (st.won ? '<span style="color:var(--gold)">Día ganado</span>' : '') + '</div>';
+  }
+}
+
+function counts() {
+  const m = [plan.out.filter(s => isD(s.id)).length, plan.out.length];
+  const bl = bx ? bLists() : null, wv = water();
+  const ti = plan.later.map(s => s.id).concat((bl ? bl.T : userItems('T', sel.getDay())).map(x => x.key));
+  const t = [ti.filter(k => isD(k)).length + (wv.v >= wv.n ? 1 : 0), ti.length + 1];
+  const ni = bl ? bl.N.map(x => x.key) : userItems('N', sel.getDay()).map(x => x.key).concat(ritualN(sel).map(x => x.key));
+  const n = [ni.filter(k => isD(k)).length, ni.length];
+  return { M: m, T: t, N: n };
+}
+function renderTabs() {
+  const c = counts();
+  for (const k of ['M', 'T', 'N']) { $('#c' + k).textContent = c[k][0] + '/' + c[k][1]; $('#tb' + k).setAttribute('aria-selected', tab === k); $('#sec' + k).hidden = tab !== k; }
+  $('#ind').style.transform = 'translateX(calc(' + ['M', 'T', 'N'].indexOf(tab) + ' * (100% + 4px)))';
+}
+
+function renderM() {
+  const w = wakeOf(), set = st.wake != null, tdy = isToday();
+  $('#wakeQ').textContent = set ? 'Me desperté a las' : tdy ? '¿A qué hora te levantaste? Toca la hora.' : 'Tu hora meta. Toca para cambiarla.';
+  $('#wbig').classList.toggle('pv', !set);
+  $('#wakeBig').textContent = fmt(w); $('#wakeAp').textContent = apOf(w); $('#wakeIn').value = toS(w);
+  $('#nowBtn').hidden = !tdy;
+  const tg0 = bx && plan.bw != null ? plan.bw : cfg.target, diff = Math.round(w - tg0);
+  $('#wakeVs').textContent = !set ? 'Tu meta: ' + fmt(tg0, 1) : diff <= 5 ? 'A tiempo. Primera victoria.' : dur(diff) + ' después de tu meta. Plan ajustado.';
+  $('#emBtn').setAttribute('aria-pressed', bx ? bx.modo === 'e' : !!st.em);
+  $('#mT').textContent = bx ? 'Tu mañana · Blackout 25' : 'Ritual de mañana';
+  document.querySelectorAll('[data-edit]').forEach(b => { b.hidden = !!bx; });
+  const md = MODES[plan.mode](plan); $('#modeT').textContent = md[0]; $('#modeD').textContent = md[1];
+  const s0 = plan.start, total = Math.max(1, plan.last - s0), c = cur();
+  $('#bar').innerHTML = plan.out.map(s => '<i class="' + (isD(s.id) ? 'dn ' : '') + (s.nn ? 'nn ' : '') + (c === s ? 'cu' : '') + '" style="left:' + ((s.at - s0) / total * 100) + '%;width:' + (s.min / total * 100) + '%"></i>').join('') +
+    (plan.sr > s0 && plan.sr < plan.last ? '<span class="mk sun" style="left:' + ((plan.sr - s0) / total * 100) + '%" title="Amanecer"></span>' : '') + '<span class="mk" id="nowMk" hidden></span>';
+  $('#b0').textContent = fmt(s0); $('#b1').textContent = (plan.wk ? 'Salida ' : 'Fin ') + fmt(plan.last);
+  $('#bMid').textContent = 'Amanecer ' + fmt(plan.sr);
+  const nn = plan.out.filter(s => s.nn), pr = plan.out.filter(s => !s.nn && s.id !== 'salida');
+  $('#sum').innerHTML = '<span>Ritual · ' + dur(nn.reduce((a, s) => a + s.min, 0)) + '</span>' + (pr.length ? '<span>' + pr.length + (pr.length === 1 ? ' prioridad · ' : ' prioridades · ') + dur(pr.reduce((a, s) => a + s.min, 0)) + '</span>' : '') + (plan.wk && plan.free > 0 ? '<span>Te sobran ' + dur(plan.free) + '</span>' : '');
+  $('#listM').innerHTML = plan.out.map(s => '<li class="it' + (isD(s.id) ? ' dn' : '') + (c === s ? ' cu' : '') + '" data-k="' + s.id + '"><time>' + (s.ut ? '·' : fmt(s.at)) + '</time><div><b>' + esc(s.n) + (s.tm ? '<span class="tg">' + dur(s.tm) + '</span>' : '') + '</b><span class="dd">' + esc(s.d) + '</span></div>' + ckBtn(s.id, isD(s.id), s.n) + '</li>').join('');
+  const pend = plan.later.filter(s => !isD(s.id));
+  $('#movedM').innerHTML = pend.length ? '<div class="mv"><span>Pasa a la tarde: ' + esc(pend.map(s => s.n.toLowerCase()).join(', ')) + '</span><button type="button" class="pill" data-tab="T">Ver tarde</button></div>' : '';
+  renderNow();
+  if (editing === 'M') renderEdM();
+}
+
+function renderNow() {
+  const c = cur(), el = $('#nowCard');
+  if (!c) {
+    const did = id => isD(id);
+    const v = [['física', did('caminar')], ['mental', did('deep') || did('lectura') || did('estudio')], ['espiritual', did('lectura') || did('meditar')]].filter(x => x[1]).map(x => x[0]);
+    el.innerHTML = '<div style="grid-column:1/-1"><span class="lbl">Ritual completo · racha ' + streak() + '</span><h2 class="nowT">Mañana ganada</h2><p>' + (v.length ? 'Victorias: ' + v.join(', ') + '. ' : '') +
+      (st.nn.some((x, i) => x.trim() && !st.nnd[i]) ? 'Ahora ve por tus 3 no negociables.' : 'Sigue con tu tarde.') + '</p></div>';
+    return;
+  }
+  const i = plan.out.indexOf(c), nx = plan.out[i + 1], tm = st.timer && st.timer.id === c.id ? st.timer : null;
+  el.innerHTML = '<div><span class="lbl">Ahora · ' + (c.ut ? '' : fmt(c.at) + ' a ' + fmt(c.at + c.min) + ' · ') + 'paso ' + (i + 1) + ' de ' + plan.out.length + '</span><h2 class="nowT">' + esc(c.n) + '</h2><p>' + esc(c.d) + '</p><p class="delta" id="delta"></p></div>' +
+    (c.tm ? '<div class="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="pr" id="rg" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="tm">' + c.tm + ':00</b></div>' : '<div></div>') +
+    '<div class="acts">' + (c.tm ? '<button type="button" class="k3" data-act="timer">' + (tm && tm.run ? 'Pausar' : tm && tm.left > 0 ? 'Seguir' : tm ? 'Repetir' : 'Iniciar ' + dur(c.tm)) + '</button>' : '') +
+    '<button type="button" class="k2" data-act="done">Hecho</button>' + (c.id !== 'despertar' && c.id !== 'salida' ? '<button type="button" class="k4" data-act="defer">Después</button>' : '') + '</div>' +
+    '<p class="nx">' + (nx ? 'Sigue: <b>' + esc(nx.n) + '</b>' + (nx.ut ? '' : ' a las ' + fmt(nx.at)) : 'Es el último paso de la mañana.') + '</p>';
+}
+
+const itemLi = (x, cu) => '<li class="it' + (isD(x.key) ? ' dn' : '') + (cu ? ' cu' : '') + '" data-k="' + esc(x.key) + '"><time>' + (x.ut ? '·' : fmt(x.t) + '<small>' + apOf(x.t) + '</small>') + '</time><div><b>' + esc(x.n) + (x.r ? '<span class="tg r">Ritual</span>' : '') + '</b>' + (x.d ? '<span class="dd">' + esc(x.d) + '</span>' : '') + (x.x ? extra(x.x) : '') + '</div>' + ckBtn(x.key, isD(x.key), x.n) + '</li>';
+function extra(kind) {
+  if (kind === 'nn') { const t = ld(dayKey(addD(sel, 1))) || {}; const v = Array.isArray(t.nn) ? t.nn : ['', '', ''];
+    return '<div class="rin">' + [0, 1, 2].map(i => '<input data-tn="' + i + '" maxlength="80" autocomplete="off" aria-label="No negociable ' + (i + 1) + ' de mañana" placeholder="' + (i + 1) + '." value="' + esc(v[i] || '') + '">').join('') + '</div>'; }
+  if (kind === 'jr') return '<div class="rin"><textarea data-jr="1" maxlength="1200" aria-label="Journal de hoy" placeholder="Hoy agradezco… Hice bien… Mañana mejoro…">' + esc(st.jr) + '</textarea></div>';
+  return '';
+}
+function curKey(list) { if (!isToday()) return null; const n = nowM(); const p = list.find(x => !isD(x.key) && !x.ut && sk(x.t) + 45 >= sk(n)); return p ? p.key : null; }
+
+function water() { if (bx) { const n = Math.round((+BX.cfg.metaAgua || 3.5) / 0.5); return { n, v: Math.min(n, Math.round((+bDay(bx.n).agua || 0) / 0.5)) }; } return { n: 6, v: st.water }; }
+function setWater(v) { if (bx) { const d = bGet(bx.n); if (v > 0) d.agua = v * 0.5; else delete d.agua; bSave(); } else st.water = v; }
+function renderT() {
+  const wv = water();
+  const glass = Array.from({ length: wv.n }, (_, i) => '<button type="button" data-water="' + i + '" aria-pressed="' + (wv.v > i) + '" aria-label="Vaso ' + (i + 1) + '">' + IC.gl + '</button>').join('');
+  $('#water').innerHTML = '<div><b>Agua · ' + (wv.v * 0.5).toFixed(1).replace('.0', '') + ' de ' + String(wv.n * 0.5).replace('.0', '') + ' L</b><small>' + wv.n + ' vasos de 500 ml</small></div><div class="gl">' + glass + '</div>';
+  const pend = plan.later.map(s => ({ key: s.id, t: 930, n: s.n, d: s.d + (s.min > 1 ? ' · ' + dur(s.min) : '') }));
+  const L = bx ? bLists().T : userItems('T', sel.getDay()).sort((a, b) => sk(a.t) - sk(b.t)), ck = curKey(L);
+  let h = '';
+  if (pend.length) h += '<p class="grp">Pendientes de la mañana</p><ol class="list">' + pend.map(x => '<li class="it' + (isD(x.key) ? ' dn' : '') + '"><time>—</time><div><b>' + esc(x.n) + '</b><span class="dd">' + esc(x.d) + '</span></div>' + ckBtn(x.key, isD(x.key), x.n) + '</li>').join('') + '</ol>';
+  if (L.length) h += (pend.length ? '<p class="grp">Tu tarde</p>' : '') + '<ol class="list">' + L.map(x => itemLi(x, x.key === ck)).join('') + '</ol>';
+  if (!pend.length && !L.length) h += '<p class="empty">Tarde libre. Descansa, convive y llega con energía a tu noche.</p>';
+  $('#listT').innerHTML = h;
+  const back = plan.later.filter(s => s.user);
+  if (back.length) $('#listT').insertAdjacentHTML('beforeend', '<div class="mv"><span>Movidos por ti: ' + esc(back.map(s => s.n.toLowerCase()).join(', ')) + '</span><span>' + back.map(s => '<button type="button" class="pill" data-back="' + s.id + '">Regresar ' + esc(s.n.split(' ')[0].toLowerCase()) + '</button>').join(' ') + '</span></div>');
+  if (editing === 'T') renderEdS('T');
+}
+
+function renderN() {
+  const bed = cfg.target - cfg.sleep * 60, L = bx ? bLists().N : userItems('N', sel.getDay()).concat(ritualN(sel)).sort((a, b) => sk(a.t) - sk(b.t)), ck = curKey(L);
+  const dz = bx && L.find(x => /^Dormir/.test(x.n) && !x.ut);
+  $('#nightP').textContent = bx ? 'Plan de noche de Blackout 25 · ' + B_MODO[bx.modo] + (dz ? '. Dormido a las ' + fmt(dz.t, 1) + '.' : '.') : 'Dormido a las ' + fmt(bed, 1) + ' para despertar a las ' + fmt(cfg.target, 1) + ' con ' + cfg.sleep + ' h de sueño.';
+  $('#listN').innerHTML = '<ol class="list">' + L.map(x => itemLi(x, x.key === ck)).join('') + '</ol>';
+  if (editing === 'N') renderEdS('N');
+}
+
+/* ---------- editores ---------- */
+function renderEdM() {
+  const P = cfg.prof[pe], B = P.blocks, nOn = B.filter(b => b.on).length;
+  const rows = B.slice(0, nOn).map((b, i) => { const f = info(b);
+    return '<li><span class="no">' + (i + 1) + '</span><div class="nm">' + esc(f.n) + (b.c ? '<small>Bloque propio</small>' : '') + '</div>' +
+      '<span class="stp mn"><button type="button" data-pm="' + i + ':-1" aria-label="Menos minutos">−</button><span>' + dur(b.min) + '</span><button type="button" data-pm="' + i + ':1" aria-label="Más minutos">+</button></span>' +
+      '<div class="or"><button type="button" data-pu="' + i + '" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>' + IC.up + '</button><button type="button" data-pd="' + i + '" aria-label="Bajar"' + (i === nOn - 1 ? ' disabled' : '') + '>' + IC.dn + '</button><button type="button" data-poff="' + i + '" aria-label="Quitar ' + esc(f.n) + '">' + IC.x + '</button></div></li>'; }).join('');
+  const tot = B.slice(0, nOn).reduce((a, b) => a + b.min, 0) + (cfg.bascula ? 33 : 31) + (pe === 'wk' ? 8 : 0);
+  $('#edM').innerHTML = '<div class="ed"><h3>Prioridades después del ritual</h3><p class="sub">Entran en este orden hasta que se acabe el tiempo. Lo que no entra pasa a la tarde.</p>' +
+    '<div class="seg">' + ['wk', 'sat', 'sun'].map(k => '<button type="button" data-pe="' + k + '" aria-pressed="' + (k === pe) + '">' + PNAME[k] + '</button>').join('') + '</div>' +
+    '<div class="endrow"><span>' + (pe === 'wk' ? 'Sales a la escuela a las' : 'Tu mañana termina a las') + '</span><span class="stp"><button type="button" data-pend="-15" aria-label="15 minutos antes">−</button><span>' + fmt(P.end, 1) + '</span><button type="button" data-pend="15" aria-label="15 minutos después">+</button></span></div>' +
+    '<ul class="pri">' + (rows || '<li><span class="no">0</span><div class="nm">Sin prioridades<small>Solo tu ritual</small></div></li>') + '</ul>' +
+    (nOn < B.length ? '<p class="sub" style="margin-top:14px">Toca para agregar:</p><div class="offs">' + B.slice(nOn).map((b, j) => '<button type="button" data-pon="' + (nOn + j) + '">+ ' + esc(info(b).n) + '</button>').join('') + '</div>' : '') +
+    '<form class="add" data-add="M"><input name="n" maxlength="40" autocomplete="off" placeholder="Bloque propio (ej. Inglés)" aria-label="Nombre del bloque"><select name="m" aria-label="Minutos"><option value="10">10 min</option><option value="15">15 min</option><option value="20" selected>20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select><button class="pill" type="submit">Agregar</button></form>' +
+    '<p class="sub" style="margin-top:12px">Todo junto suma ' + dur(tot) + '. Para que entre completo, levántate a las ' + fmt(P.end - tot, 1) + ' o antes.</p></div>';
+}
+function renderEdS(sec) {
+  const L = cfg[sec].slice().sort((a, b) => sk(a.t) - sk(b.t)), dow = sel.getDay();
+  const defDays = dow >= 1 && dow <= 5 ? L5 : [dow];
+  $('#ed' + sec).innerHTML = '<div class="ed"><h3>' + (sec === 'T' ? 'Tu tarde' : 'Tu noche') + ' por día</h3><p class="sub">Elige la hora y los días de cada cosa.' + (sec === 'N' ? ' El ritual se calcula solo con tu hora meta y tus horas de sueño.' : '') + '</p>' +
+    L.map(x => '<div class="er"><input type="time" data-et="' + sec + ':' + esc(x.id) + '" value="' + toS(x.t) + '" aria-label="Hora de ' + esc(x.n) + '"><b>' + esc(x.n) + '</b><button type="button" class="x" data-edel="' + sec + ':' + esc(x.id) + '" aria-label="Quitar ' + esc(x.n) + '">' + IC.x + '</button><div class="dch">' +
+      [1, 2, 3, 4, 5, 6, 0].map(d => '<button type="button" data-eday="' + sec + ':' + esc(x.id) + ':' + d + '" aria-pressed="' + x.days.includes(d) + '" aria-label="' + DN[d] + '">' + DS[d] + '</button>').join('') + '</div></div>').join('') +
+    '<form class="add" data-add="' + sec + '" data-days="' + defDays.join(',') + '"><input name="n" maxlength="50" autocomplete="off" placeholder="' + (sec === 'T' ? 'Algo más (ej. Llamar a un cliente)' : 'Algo más (ej. Estirar 10 min)') + '" aria-label="Nombre"><input type="time" name="t" value="' + (sec === 'T' ? '17:00' : '20:00') + '" aria-label="Hora"><button class="pill" type="submit">Agregar</button></form></div>';
+}
+
+/* ---------- reloj ---------- */
+function tick() {
+  const nm = $('#nowMk'), s0 = plan.start, total = Math.max(1, plan.last - s0), n = nowM(), vis = tab === 'M';
+  if (nm && vis) { const on = isToday() && st.wake != null && n >= s0 && n <= plan.last; nm.hidden = !on; if (on) nm.style.left = ((n - s0) / total * 100) + '%'; }
+  const c = cur(); if (!c) return;
+  const dl = vis && $('#delta');
+  if (dl) {
+    if (isToday() && st.wake != null && !c.ut && n >= s0 - 1) { const d = Math.round(n - c.at); dl.innerHTML = d > 3 ? 'Vas ' + dur(d) + ' tarde.<button type="button" data-act="fix">Ajustar desde ahora</button>' : d < -3 ? 'Vas ' + dur(-d) + ' adelantado.' : 'Vas a tiempo.'; }
+    else dl.textContent = '';
+  }
+  if (!c.tm) return;
+  const tm = st.timer && st.timer.id === c.id ? st.timer : null, totalMs = c.tm * 60000;
+  let left = totalMs; if (tm) left = tm.run ? tm.end - Date.now() : tm.left;
+  if (tm && tm.run && left <= 0) { tm.run = false; tm.left = 0; save(); alarm(); lock(false); renderNow(); left = 0; }
+  const te = $('#tm'), rg = $('#rg');
+  if (te) te.textContent = left <= 0 ? 'Listo' : Math.floor(left / 60000) + ':' + pad(Math.floor(left / 1000) % 60);
+  if (rg) rg.style.strokeDashoffset = (276.5 * (1 - Math.max(0, Math.min(totalMs, left)) / totalMs)).toFixed(1);
+}
+function alarm() {
+  try { if (actx) [0, .45, .9].forEach(t0 => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + t0; o.frequency.value = 880; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.start(t); o.stop(t + .4); }); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (e) {}
+}
+async function lock(on) { try { if (on && 'wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } else if (!on && wl) { await wl.release(); wl = null; } } catch (e) { wl = null; } }
+
+/* ---------- acciones ---------- */
+function setWake(m) { st.wake = nrm(m); st.re = null; save(); render(); }
+function setDone(id, v) { setD(id, v); if (v && st.timer && st.timer.id === id) { st.timer = null; lock(false); } if (v && (id === 'agua' || id === 'b:n2' || id === 'b:b1') && water().v < 1) setWater(1); save(); render(); }
+function nnFull(arr) { return arr.every(x => (x || '').trim().length >= 3); }
+function syncLight() {
+  const w = wonOf(); if (w !== !!st.won) { st.won = w; save(); renderHead(); }
+  document.querySelectorAll('.ck[data-ck]').forEach(b => { const on = isD(b.dataset.ck); b.setAttribute('aria-pressed', on); const li = b.closest('.it'); if (li) li.classList.toggle('dn', on); });
+  renderTabs();
+}
+const step = m => m < 30 ? 5 : m < 60 ? 10 : 15;
+const findIt = (sec, id) => cfg[sec].find(x => x.id === id);
+
+document.addEventListener('click', e => {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (er) {} }
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const D = b.dataset;
+  if (D.tab) { tab = D.tab; renderTabs(); tick(); if (b.closest('.mv')) window.scrollTo({ top: $('#tabs').offsetTop - 8, behavior: 'smooth' }); return; }
+  if (D.day) { sel = pd(D.day); manual = dk(sel) !== dk(today()); loadDay(); tab = autoTab(); editing = null; return render(); }
+  if (D.wnow) return setWake(Math.floor(nowM()));
+  if (D.ck) { try { navigator.vibrate && navigator.vibrate(8); } catch (er) {} return setDone(D.ck, b.getAttribute('aria-pressed') !== 'true'); }
+  if (D.nn != null) { const i = Number(D.nn); st.nnd[i] = !st.nnd[i]; save(); return render(); }
+  if (D.nnedit) { nnEdit = true; renderNN(); const f = $('#nn0'); f && f.focus(); return; }
+  if (D.nnok) { nnEdit = st.nn.some(x => x.trim()) ? false : null; return render(); }
+  if (D.water != null) { const i = Number(D.water); setWater(water().v === i + 1 ? i : i + 1); save(); return render(); }
+  if (D.bm) { const d = bGet(bx.n); d.modo = D.bm; bSave(); return render(); }
+  if (D.bvid) { const d = bGet(bx.n); if (d.video) delete d.video; else d.video = true; bSave(); return render(); }
+  if (D.back) { delete st.later[D.back]; save(); return render(); }
+  if (D.edit) { editing = editing === D.edit ? null : D.edit; document.querySelectorAll('[data-edit]').forEach(x => x.setAttribute('aria-pressed', x.dataset.edit === editing)); for (const k of ['M', 'T', 'N']) $('#ed' + k).hidden = editing !== k; return render(); }
+  const P = cfg.prof[pe], nOn = P.blocks.filter(x => x.on).length;
+  if (D.pe) { pe = D.pe; return renderEdM(); }
+  if (D.pend) { P.end = nrm(P.end + Number(D.pend)); saveCfg(); return render(); }
+  if (D.pon != null) { const [bl] = P.blocks.splice(Number(D.pon), 1); bl.on = true; P.blocks.splice(nOn, 0, bl); saveCfg(); return render(); }
+  if (D.poff != null) { const [bl] = P.blocks.splice(Number(D.poff), 1); if (!bl.c) { bl.on = false; P.blocks.push(bl); } saveCfg(); return render(); }
+  if (D.pm) { const [i, s] = D.pm.split(':').map(Number), bl = P.blocks[i]; bl.min = Math.max(5, Math.min(240, bl.min + s * step(s > 0 ? bl.min : bl.min - 1))); saveCfg(); return render(); }
+  if (D.pu != null || D.pd != null) { const i = Number(D.pu ?? D.pd), j = D.pu != null ? i - 1 : i + 1; if (j < 0 || j >= nOn) return; [P.blocks[i], P.blocks[j]] = [P.blocks[j], P.blocks[i]]; saveCfg(); return render(); }
+  if (D.edel) { const [sec, id] = D.edel.split(':'); cfg[sec] = cfg[sec].filter(x => x.id !== id); saveCfg(); return render(); }
+  if (D.eday) { const [sec, id, d] = D.eday.split(':'), it = findIt(sec, id), n = Number(d); if (!it) return; it.days = it.days.includes(n) ? it.days.filter(x => x !== n) : it.days.concat(n); saveCfg(); return render(); }
+  if (D.tgt) { cfg.target = nrm(cfg.target + Number(D.tgt)); saveCfg(); fillCfg(); return render(); }
+  const c = plan && cur(), a = D.act;
+  if (a === 'done' && c) return setDone(c.id, true);
+  if (a === 'defer' && c) { st.later[c.id] = true; if (st.timer && st.timer.id === c.id) { st.timer = null; lock(false); } save(); return render(); }
+  if (a === 'fix' && c) { const doneMin = plan.out.filter(s => isD(s.id) && s.at < c.at).reduce((x, s) => x + s.min, 0); st.re = Math.round(nowM() - doneMin); save(); return render(); }
+  if (a === 'timer' && c) {
+    try { actx && actx.resume && actx.resume(); } catch (er) {}
+    const tm = st.timer && st.timer.id === c.id ? st.timer : null;
+    if (!tm || (!tm.run && !(tm.left > 0))) { st.timer = { id: c.id, run: true, end: Date.now() + c.tm * 60000 }; lock(true); }
+    else if (tm.run) { tm.left = Math.max(0, tm.end - Date.now()); tm.run = false; lock(false); }
+    else { tm.end = Date.now() + tm.left; tm.run = true; lock(true); }
+    save(); renderNow(); return tick();
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target, D = t.dataset;
+  if (D.nni != null) { nnEdit = true; st.nn[Number(D.nni)] = t.value; if (nnFull(st.nn)) { const pk = bx ? (bx.items.find(x => x.id === 'n4' || x.id === 'b4') || {}).key : 'plan'; if (pk && !isD(pk)) setD(pk, true); } save(); return syncLight(); }
+  if (D.tn != null) { const k = dayKey(addD(sel, 1)), o = Object.assign(blank(), ld(k) || {}); if (!Array.isArray(o.nn)) o.nn = ['', '', '']; o.nn[Number(D.tn)] = t.value; sv(k, o); st.done['r:nn'] = nnFull(o.nn); save(); return syncLight(); }
+  if (D.jr) { st.jr = t.value; st.done['r:jr'] = t.value.trim().length >= 10; save(); return syncLight(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target, D = t.dataset;
+  if (D.bl && bx) { const d = bGet(bx.n), v = parseFloat(String(t.value).replace(',', '.')); if (Number.isFinite(v) && v > 0) d[D.bl] = v; else delete d[D.bl]; bSave(); return render(); }
+  if (D.et && t.value) { const [sec, id] = D.et.split(':'), it = findIt(sec, id); if (it) { it.t = toM(t.value); saveCfg(); render(); } }
+});
+document.addEventListener('submit', e => {
+  const f = e.target, sec = f.dataset.add; if (!sec) return; e.preventDefault();
+  const n = (f.elements.n.value || '').trim(); if (!n) return f.elements.n.focus();
+  if (sec === 'M') { const B = cfg.prof[pe].blocks, at = B.filter(b => b.on).length; B.splice(at, 0, { k: uid(), c: 1, n, on: true, min: Number(f.elements.m.value) }); }
+  else cfg[sec].push({ id: uid(), n, d: '', t: toM(f.elements.t.value || '17:00'), days: f.dataset.days.split(',').map(Number) });
+  saveCfg(); render();
+});
+$('#wbig').addEventListener('click', () => { try { $('#wakeIn').showPicker(); } catch (e) {} });
+$('#wakeIn').addEventListener('change', e => { if (e.target.value) setWake(toM(e.target.value)); });
+$('#emBtn').addEventListener('click', () => { if (bx && bx.n > 0) { const d = bGet(bx.n); if (d.modo === 'e') delete d.modo; else d.modo = 'e'; bSave(); } else st.em = !st.em; save(); render(); });
+
+/* ---------- tarjeta Blackout 25 ---------- */
+function renderBX() {
+  const el = $('#bxCard'); if (!bx) { el.hidden = true; return; }
+  el.hidden = false;
+  const c = BX.cfg, tt = bTotals(25), d = bDay(bx.n), pa = tt.peso ?? +c.pesoIni, gk = c.pesoIni - c.metaPeso, lost = c.pesoIni - pa;
+  const G = [['Ventas', money(tt.usd), 'de ' + money(c.metaVentas) + ' USD', tt.usd / c.metaVentas], ['Peso', pa.toFixed(1) + ' kg', 'meta ' + c.metaPeso + ' kg', gk > 0 ? lost / gk : 0], ['Videos', String(tt.vid), 'de ' + c.metaVideos, tt.vid / c.metaVideos]];
+  const cp = B_CP.find(x => x[0] >= Math.max(1, bx.n)), cpd = cp ? addD(pd(c.inicio), cp[0] - 1) : null;
+  const val = f => d[f] != null ? String(d[f]) : '';
+  el.innerHTML = '<div class="bxh"><h2>Blackout 25</h2><small>' + (bx.n ? 'Día ' + bx.n + ' de 25' : 'Día 0 · preparación') + '</small></div>' +
+    (bx.n > 0 ? '<div class="bxm" role="group" aria-label="Modo del día">' + [['n', 'Normal'], ['b', 'Bestia'], ['e', 'Emergencia'], ['f', 'Fiesta']].map(m => '<button type="button" data-bm="' + m[0] + '" aria-pressed="' + (bx.modo === m[0]) + '">' + m[1] + '</button>').join('') + '</div>' : '') +
+    '<div class="gls">' + G.map(g => '<div class="gl3"><b>' + g[0] + '</b><div class="gb"><i style="width:' + Math.max(0, Math.min(100, g[3] * 100)).toFixed(0) + '%"></i></div><span>' + esc(g[1]) + '<small>' + esc(g[2]) + '</small></span></div>').join('') + '</div>' +
+    (cp ? '<p class="cpn"><b>Próximo checkpoint · día ' + cp[0] + '</b> (' + cpd.getDate() + ' ' + MES[cpd.getMonth()].slice(0, 3) + '): ' + money(cp[1]) + ' USD, ' + cp[2] + ' kg y ' + cp[3] + ' videos.</p>' : '') +
+    '<div class="blog"><label>Peso hoy (kg)<input inputmode="decimal" data-bl="peso" value="' + esc(val('peso')) + '" placeholder="' + esc(String(pa)) + '"></label><label>Vendí hoy (MXN)<input inputmode="decimal" data-bl="venta" value="' + esc(val('venta')) + '" placeholder="0"></label><label>O en USD<input inputmode="decimal" data-bl="usd" value="' + esc(val('usd')) + '" placeholder="0"></label></div>' +
+    '<button type="button" class="pill bvid' + (d.video ? ' w' : '') + '" data-bvid="1" aria-pressed="' + !!d.video + '">' + (d.video ? 'Video de hoy publicado' : 'Marcar video de hoy publicado') + '</button>';
+}
+
+/* ---------- ajustes ---------- */
+function fillBx() { $('#bxBtn').setAttribute('aria-pressed', cfg.b25 !== false); $('#bxIni').value = BX.cfg.inicio; $('#bxExpBtn').hidden = !bHad; }
+function fillCfg() { fillBx(); $('#tgtV').textContent = fmt(cfg.target, 1); $('#cSleep').value = String(cfg.sleep); $('#cFocus').value = cfg.focus; $('#basBtn').setAttribute('aria-pressed', !!cfg.bascula); $('#rFrom').value = cfg.reto.from || ''; $('#rTo').value = cfg.reto.to || ''; }
+$('#gearBtn').addEventListener('click', () => { fillCfg(); $('#sheet').hidden = false; });
+$('#closeSheet').addEventListener('click', () => { $('#sheet').hidden = true; render(); });
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') { $('#sheet').hidden = true; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) { $('#sheet').hidden = true; render(); } });
+$('#cSleep').addEventListener('change', e => { cfg.sleep = Number(e.target.value); saveCfg(); render(); });
+$('#cFocus').addEventListener('change', e => { cfg.focus = e.target.value.trim() || 'tu no negociable 1'; saveCfg(); render(); });
+$('#basBtn').addEventListener('click', () => { cfg.bascula = !cfg.bascula; saveCfg(); fillCfg(); render(); });
+$('#rFrom').addEventListener('change', e => { cfg.reto.from = e.target.value; saveCfg(); render(); });
+$('#rTo').addEventListener('change', e => { cfg.reto.to = e.target.value; saveCfg(); render(); });
+$('#bxBtn').addEventListener('click', () => { cfg.b25 = cfg.b25 === false; saveCfg(); fillBx(); render(); });
+$('#bxIni').addEventListener('change', e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { BX.cfg.inicio = e.target.value; bSave(); fillBx(); render(); } });
+let bxArm = 0;
+$('#bxImpBtn').addEventListener('click', () => {
+  const msg = t => { $('#bxMsg').textContent = t; }, txt = $('#bxImp').value.trim();
+  if (!txt) { $('#bxImp').focus(); return msg('Primero pega el respaldo de Blackout 25.'); }
+  let src; try { const o = JSON.parse(txt); src = o && o.b25 && typeof o.b25 === 'object' ? o.b25 : o; if (!src || typeof src !== 'object' || !(src.cfg || src.dias)) throw 0; } catch (e) { return msg('Ese texto no es un respaldo de Blackout 25.'); }
+  if (bHad && Date.now() - bxArm > 5000) { bxArm = Date.now(); return msg('Toca otra vez para reemplazar lo de Blackout que ya tiene Win.'); }
+  const nd = {}; if (src.dias && typeof src.dias === 'object') for (const k in src.dias) { const v = src.dias[k]; if (/^d\d\d$/.test(k) && v && typeof v === 'object') nd[k] = v; }
+  BX = { cfg: Object.assign({}, B_DEF, src.cfg && typeof src.cfg === 'object' ? src.cfg : {}), dias: nd, pros: Array.isArray(src.pros) ? src.pros : [] };
+  bSave(); $('#bxImp').value = ''; fillBx(); render(); msg('Listo: Win ya tiene tus datos de Blackout 25.');
+});
+$('#bxExpBtn').addEventListener('click', async () => {
+  const t = JSON.stringify({ b25: 1, cfg: BX.cfg, dias: BX.dias, pros: BX.pros });
+  try { await navigator.clipboard.writeText(t); $('#bxMsg').textContent = 'Copiado. En Blackout 25: Ajustes → Respaldo → pega e Importar.'; }
+  catch (e) { const ta = $('#bxImp'); ta.value = t; ta.focus(); ta.select(); $('#bxMsg').textContent = 'Copia el texto del cuadro y pégalo en Blackout 25.'; }
+});
+$('#resetBtn').addEventListener('click', () => { st = blank(); nnEdit = null; save(); $('#sheet').hidden = true; render(); });
+if (window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('#inst').hidden = true;
+
+/* ---------- arranque ---------- */
+window.addEventListener('storage', e => { if (e.key === 'b25') { BX = bLoad(); render(); } });
+function refresh() { BX = bLoad(); if (!manual && dk(sel) !== dk(today())) { sel = today(); loadDay(); tab = autoTab(); } render(); }
+sel = today(); loadDay(); tab = autoTab(); render();
+const clock = setInterval(() => { if (!manual && dk(sel) !== dk(today())) refresh(); else tick(); }, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+$('#spD').textContent = DN[sel.getDay()] + ' ' + sel.getDate() + ' de ' + MES[sel.getMonth()];
+const sp = $('#splash'), app = $('#app');
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const endSplash = () => { if (sp.classList.contains('out')) return; sp.classList.add('out'); app.classList.add('in'); setTimeout(() => sp.remove(), 700); };
+if (reduce) { sp.remove(); app.classList.add('in'); }
+else { setTimeout(() => sp.classList.add('shine'), 950); setTimeout(endSplash, 1900); sp.addEventListener('click', endSplash); }
+
+try { if ('serviceWorker' in navigator && window.isSecureContext && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /* Win: funciona sin internet. Cambia VERSION cada vez que subas cambios. */
-const VERSION = 'win-v1';
+const VERSION = 'win-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest',
   'fonts/archivo.woff2', 'fonts/geist-mono-400.woff2', 'fonts/geist-mono-500.woff2', 'fonts/geist-mono-600.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];

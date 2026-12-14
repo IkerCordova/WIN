@@ -454,7 +454,7 @@ if (!Array.isArray(cfg.T)) cfg.T = DEF_T.map(x => Object.assign({}, x, { days: x
 if (!Array.isArray(cfg.N)) cfg.N = DEF_N.map(x => Object.assign({}, x, { days: x.days.slice() }));
 const saveCfg = () => sv('win-cfg', cfg);
 
-/* ---------- Blackout 25: mismo formato que su app Blackout 25 (clave b25) ---------- */
+/* ---------- Blackout 25 v3: mismo formato que su app Blackout 25 (clave b25) ---------- */
 const B_S = {
 z:[['z1','','Pésate y guarda tu peso inicial','En Ajustes, al final.'],
 ['z2','','Fotos de inicio: frente, lado y espalda','Misma luz y lugar que el día 25.'],
@@ -466,7 +466,7 @@ z:[['z1','','Pésate y guarda tu peso inicial','En Ajustes, al final.'],
 ['z8','','Dormir a las 22:00','']],
 n:[['n1','05:50','Despierta sin snooze','Báscula en ayunas y foto de progreso.'],
 ['n2','06:00','Caminata 15 min + ½ L de agua',''],
-['n3','06:20','Baño frío, skincare y dientes',''],
+['n3','06:20','Baño frío, skincare y dientes','',0,'cold'],
 ['n4','06:40','Planea el día','Escribe tus 3 no negociables.'],
 ['n5','07:00','Ventas: 15 contactos nuevos','Mensajes o llamadas. Calientes primero.'],
 ['n6','09:00','Demo o propuesta','Para tu prospecto más caliente.'],
@@ -475,33 +475,36 @@ n:[['n1','05:50','Despierta sin snooze','Báscula en ayunas y foto de progreso.'
 ['n9','13:15','Contenido: graba y publica',''],
 ['n10','14:30','Seguimientos y cierres','10 mensajes. Pide la decisión.'],
 ['n11','16:00','Comida 2',''],
-['n12','16:30','Lectura 30 min',''],
-['n13','18:00','Gym','Tu rutina del día.'],
+['n12','16:30','Lectura','30 min de tu libro de la semana.',30,'read'],
+['n13','18:00','Gym','Tu rutina del día.',0,'gym'],
 ['n14','19:45','Cena',''],
 ['n15','20:15','Cierra tus 10,000 pasos',''],
 ['n16','20:45','Registra tus números','Y deja todo listo para mañana.'],
 ['n17','21:15','Pantallas fuera','Lectura en cama.'],
 ['n18','22:00','Dormir','']],
-b:[['b1','05:30','Despierta sin snooze','Báscula en ayunas, foto y ½ L de agua.'],
-['b2','05:45','Gym 1: cardio en ayunas + abs','Intensidad baja-media. Tu rutina.',45],
-['b3','06:40','Baño de agua helada','3 a 5 min. Sal si te mareas. Después: skincare y dientes.',5],
-['b4','07:10','Planea el día','3 no negociables. Celular a otro cuarto.'],
-['b5','07:30','Deep Work 1','Una sola tarea. Cero celular, cero redes.',90],
-['b6','09:00','Ventas: 15 contactos','Calientes primero.',45],
-['b7','10:00','Calle: visita 5 negocios','Lo único fuera del cuarto, además del gym.'],
-['b8','12:00','Comida 1','Pesada en báscula y anotada.'],
-['b9','12:45','Deep Work 2','Lo que más mueve tus ventas hoy.',90],
-['b10','14:15','Contenido: graba y publica','',45],
-['b11','15:00','Seguimientos y cierres','10 mensajes. Pide la decisión.',45],
-['b12','16:00','Comida 2','Pesada y anotada.'],
-['b13','16:30','Deep Work 3','Termina lo que empezaste.',75],
-['b14','17:45','Pre-entreno',''],
-['b15','18:00','Gym 2: pesas','Tu rutina del día. Aquí va toda la intensidad.',75],
-['b16','19:30','Cena post-gym','Pesada y anotada.'],
-['b17','20:00','Lectura: 1 capítulo','En papel, sin celular.'],
-['b18','20:30','Registra números y macros','Cierra tus 10,000 pasos y deja todo listo.'],
-['b19','21:00','Pantallas fuera',''],
-['b20','21:30','Dormir','8 horas. Sin esto, lo demás no funciona.']],
+b:[['b1','05:00','Apaga la alarma y nada más','El celular solo para eso: cero mensajes, cero redes.'],
+['b2','05:02','Báscula en ayunas + foto',''],
+['b3','05:05','Ducha de agua helada','3 a 5 min. Sal si te mareas.',5,'cold'],
+['b4','05:15','Skincare',''],
+['b5','05:20','Lava tus dientes',''],
+['b6','05:23','½ L de agua','O desayuno, si hoy no ayunas.'],
+['b7','05:25','Planea el día','Escribe arriba tus 3 no negociables.'],
+['b8','05:30','Deep Work 1','Una sola tarea. Celular en otro cuarto.',60,'dw'],
+['b9','06:40','Gym 1: cardio + abs','Suave. Domingo: caminata o movilidad.',45,'gym'],
+['b10','07:40','Ventas: 15 contactos','Calientes primero. Anótalos en Registro.',45],
+['b11','08:35','Deep Work 2','Lo que más mueve tus ventas hoy.',60,'dw'],
+['b12','09:45','Calle: visita 5 negocios','Lo único fuera del cuarto, además del gym.'],
+['b13','12:00','Comida 1','Pesada en báscula y anotada.'],
+['b14','12:45','Contenido: graba y publica','',45],
+['b15','13:40','Seguimientos y cierres','10 mensajes. Pide la decisión.',45],
+['b16','14:35','Deep Work 3','Termina lo que empezaste.',60,'dw'],
+['b17','15:45','Comida 2','Pesada y anotada.'],
+['b18','16:45','Pre-entreno',''],
+['b19','17:00','Gym 2: pesas','Tu rutina. Aquí va toda la intensidad.',75,'gym'],
+['b20','18:30','Cena post-gym','Pesada y anotada.'],
+['b21','19:00','Registra tus números','Macros, contactos, páginas y sueño. Cierra tus 10,000 pasos.'],
+['b22','19:30','Pantallas fuera. Lectura','Unas 35 páginas: tu libro de la semana.',60,'read'],
+['b23','21:00','Dormir','8 horas. Sin esto, lo demás no funciona.']],
 e:[['e1','','Báscula + foto','2 minutos.'],
 ['e2','','8,000 pasos o 15 min de caminata',''],
 ['e3','','Come según tu plan','Cero bebidas azucaradas.'],
@@ -516,12 +519,12 @@ f:[['f1','Mañana','Rutina de mañana completa','Báscula, caminata y baño frí
 ['f5','Cena','Cero refresco y cero alcohol',''],
 ['f6','Noche','Publica algo de la fecha',''],
 ['f7','Después','Al día siguiente, Modo Normal','Sin compensar con ayunos extremos.']]};
-const B_NOTE = {z:'Hoy preparas todo. Mañana arranca el Día 1.',n:'Si algo se rompe, cambia a Emergencia: nunca a cero.',b:'Dos gym, tres Deep Work, solo agua y todo pesado. Si un día no da, baja a Normal: nunca a cero.',e:'Solo mínimos. Un día así no rompe el reto; dos seguidos sí.',f:'Fecha especial: la disfrutas sin tirar el trabajo de la semana.'};
+const B_NOTE = {z:'Hoy preparas todo. Mañana arranca el Día 1.',n:'Si algo se rompe, cambia a Emergencia: nunca a cero.',b:'Dos gym, tres Deep Work de 1 hora, solo agua y todo pesado. Si un día no da, baja a Normal: nunca a cero.',e:'Solo mínimos. Un día así no rompe el reto; dos seguidos sí.',f:'Fecha especial: la disfrutas sin tirar el trabajo de la semana.'};
+const B_BASE = { n: '05:50', b: '05:00' };
 const B_FIESTA = ['12-24', '12-25', '12-31', '01-01'];
-const B_DEF = { inicio: '2026-12-12', pesoIni: 90, metaPeso: 85, metaVentas: 10000, tc: 17.5, metaVideos: 25, segIni: 0, metaSeg: 1000, modoDef: 'n', metaP: 195, metaC: 205, metaG: 75, metaAgua: 3.5 };
-const B_CP = [[7, 2500, 88.6, 7], [14, 5000, 87.2, 14], [21, 8000, 85.8, 21], [25, 10000, 85, 25]];
+const B_DEF = { inicio: '2026-12-12', pesoIni: 90, metaPeso: 85, metaVentas: 10000, tc: 17.5, metaVideos: 25, segIni: 0, metaSeg: 1000, modoDef: 'n', metaP: 195, metaC: 205, metaG: 75, metaAgua: 3.5, metaPag: 250, metaGymSem: 14, metaDW: 20, metaSueno: 8, metaCont: 100, metaKgSem: 2 };
+const B_WEEKS = [[1, 7], [8, 14], [15, 21], [22, 25]];
 const B_MODO = { z: 'Día 0', n: 'Modo Normal', b: 'Modo Bestia', e: 'Emergencia', f: 'Fiesta' };
-const B_NN = ['n1', 'n2', 'n3', 'b1', 'b3'];
 const B_FSEC = { 'Mañana': 'M', 'Temprano': 'M', 'Día': 'T', 'Cena': 'N', 'Noche': 'N', 'Después': 'N' };
 const money = n => '$' + Math.round(n || 0).toLocaleString('es-MX');
 let bHad = false, bx = null;
@@ -534,36 +537,48 @@ let BX = bLoad();
 const bSave = () => { sv('b25', { cfg: BX.cfg, dias: BX.dias, pros: BX.pros }); bHad = true; };
 const bKey = n => 'd' + pad(n);
 const bN = d => Math.round((d - pd(BX.cfg.inicio)) / 864e5) + 1;
+const bDate = n => addD(pd(BX.cfg.inicio), n - 1);
 const bDay = n => BX.dias[bKey(n)] || {};
 const bGet = n => { const k = bKey(n); return BX.dias[k] || (BX.dias[k] = { k }); };
+const bWake = n => { const w = bDay(n).wake; return /^\d{1,2}:\d{2}$/.test(w || '') ? toM(w) : null; };
 function bModo(n, d) { if (n < 1) return 'z'; const m = bDay(n).modo; if (B_S[m] && m !== 'z') return m; const s = pad(d.getMonth() + 1) + '-' + pad(d.getDate()); return B_FIESTA.includes(s) ? 'f' : (BX.cfg.modoDef === 'b' ? 'b' : 'n'); }
 function bCtx(date) {
   if (cfg.b25 === false) return null;
-  let n; try { n = bN(date); } catch (e) { return null; }
-  if (!Number.isFinite(n) || n < 0 || n > 25) return null;
-  const modo = bModo(n, date);
-  const items = B_S[modo].map(x => { const t = x[1] && /^\d\d:\d\d$/.test(x[1]) ? toM(x[1]) : null;
-    return { key: 'b:' + x[0], id: x[0], t, n: x[2], d: x[3] || '', tm: x[4] || (x[0] === 'n2' ? 15 : 0), sec: t != null ? (t < 720 ? 'M' : t < 1140 ? 'T' : 'N') : (B_FSEC[x[1]] || 'M'), nn: B_NN.includes(x[0]) || modo === 'e' }; });
-  return { n, modo, items, k: bKey(n) };
+  const n = bN(date); if (!Number.isFinite(n) || n < 0 || n > 25) return null;
+  const modo = bModo(n, date), L = B_S[modo], base = B_BASE[modo] ? toM(B_BASE[modo]) : null, w = bWake(n);
+  const sh = base != null && w != null ? w - base : 0, pi = L.findIndex(x => /^Planea el día/.test(x[2]));
+  const items = L.map((x, i) => {
+    const t0 = x[1] && /^\d\d:\d\d$/.test(x[1]) ? toM(x[1]) : null, t = t0 == null ? null : t0 + sh, tt = t == null ? null : nrm(t);
+    const sec = t == null ? (B_FSEC[x[1]] || 'M') : i <= pi ? 'M' : tt >= 240 && tt < 720 ? 'M' : tt >= 720 && tt < 1140 ? 'T' : 'N';
+    return { key: 'b:' + x[0], id: x[0], t0, t, n: x[2], d: x[3] || '', tm: x[4] || (x[0] === 'n2' ? 15 : 0), tag: x[5] || '', sec, nn: modo === 'e' || (pi > 0 && i < pi) };
+  });
+  return { n, modo, items, k: bKey(n), sh, base, plan: pi >= 0 ? 'b:' + L[pi][0] : null };
 }
 function bTotals(upto) { let usd = 0, vid = 0, peso = null; for (let i = 0; i <= upto; i++) { const d = bDay(i); usd += (+d.usd || 0) + (+d.venta || 0) / (+BX.cfg.tc || 17.5); if (d.video && i > 0) vid++; if (+d.peso) peso = +d.peso; } return { usd, vid, peso }; }
+function bWeek(n) {
+  const wi = n <= 7 ? 0 : n <= 14 ? 1 : n <= 21 ? 2 : 3, [a, b] = B_WEEKS[wi], f = (b - a + 1) / 7, upto = Math.min(b, bN(today()));
+  let gym = 0, dw = 0;
+  for (let i = a; i <= upto; i++) { const d = bDay(i), c = d.checks || {}; (B_S[bModo(i, bDate(i))] || []).forEach(x => { if (c[x[0]] && x[5] === 'gym') gym++; }); dw += +d.dw || 0; }
+  return { w: wi + 1, gym, dw: dw / 60, mGym: Math.round(BX.cfg.metaGymSem * f), mDW: Math.round(BX.cfg.metaDW * f * 10) / 10 };
+}
 const isD = k => { if (bx && String(k).startsWith('b:')) { const c = bDay(bx.n).checks; return !!(c && c[String(k).slice(2)]); } return !!(st && st.done[k]); };
 function setD(k, v) { if (bx && String(k).startsWith('b:')) { const d = bGet(bx.n); d.checks = d.checks || {}; if (v) d.checks[String(k).slice(2)] = 1; else delete d.checks[String(k).slice(2)]; bSave(); } else st.done[k] = v; }
+function bCredit(c, full) {
+  const tm = st.timer; if (!bx || !tm || tm.id !== c.id || tm.cr || c.tag !== 'dw') return;
+  const total = c.tm * 60000, left = tm.run ? tm.end - Date.now() : tm.left, mm = full ? c.tm : Math.min(c.tm, Math.round((total - Math.max(0, left)) / 60000));
+  if (mm > 0) { const d = bGet(bx.n); d.dw = (+d.dw || 0) + mm; tm.cr = 1; bSave(); renderBX(); }
+}
 function buildB(date, start) {
-  const its = bx.items, M = its.filter(x => x.sec === 'M'), Tf = its.filter(x => x.sec === 'T' && x.t != null);
-  const firstT = Tf.length ? Tf[0].t : 750, timed = M.filter(x => x.t != null), bw = timed.length ? timed[0].t : null;
-  const delay = bw != null && st.wake != null ? Math.max(0, start - bw) : 0;
+  const M = bx.items.filter(x => x.sec === 'M'), T1 = bx.items.find(x => x.sec !== 'M' && x.t != null);
   const out = [], later = [];
   M.forEach((x, i) => {
     const nx = M[i + 1], ut = x.t == null;
-    const it = { id: x.key, n: x.n, d: x.d, tm: x.tm, nn: x.nn, ut, min: ut ? 10 : Math.max(1, ((nx && nx.t != null ? nx.t : firstT) - x.t)), at: ut ? null : x.t + delay };
-    if (st.later[x.key]) { later.push(Object.assign(it, { user: 1, d: 'Lo moviste para más tarde.' })); return; }
-    if (!ut && it.at >= firstT) { later.push(Object.assign(it, { d: 'No entró en la mañana.' + (x.d ? ' ' + x.d : '') })); return; }
-    out.push(it);
+    const it = { id: x.key, n: x.n, d: x.d, tm: x.tm, tag: x.tag, nn: x.nn, ut, at: x.t, min: ut ? 10 : Math.max(1, ((nx && nx.t != null ? nx.t : T1 ? T1.t : x.t + 30) - x.t)) };
+    if (st.later[x.key]) later.push(Object.assign(it, { user: 1, d: 'Lo moviste para más tarde.' })); else out.push(it);
   });
   let t = out.length && !out[0].ut ? out[0].at : start;
   for (const o of out) { if (o.ut) o.at = t; t = o.at + o.min; }
-  return { out, later, mode: 'bx', bm: bx.modo, bw, delay, W: firstT - start, end: firstT, last: t, free: 0, sr: sunrise(date), wk: false, pk: 'b', fit: 0, total: 0, start: out.length ? out[0].at : start, short: 0 };
+  return { out, later, mode: 'bx', bm: bx.modo, bw: bx.base, sh: bx.sh, W: 0, end: t, last: t, free: 0, sr: sunrise(date), wk: false, pk: 'b', fit: 0, total: 0, start: out.length ? out[0].at : start, short: 0 };
 }
 function bLists() {
   const T = bx.items.filter(x => x.sec === 'T').map(x => ({ key: x.key, t: x.t ?? 900, ut: x.t == null, n: x.n, d: x.d }));
@@ -632,7 +647,7 @@ const MODES = {
   minimo: p => ['Mínimo vital', p.W > 0 ? 'Agua, agua fría, skincare, dientes y sal. Lo demás en la tarde.' : 'Ya es hora de salir. Agua, agua fría, dientes y vámonos.'],
   emerg: p => ['Plan de emergencia', 'Día fuera de lo normal: hoy solo cuenta tu ritual.'],
   sabado: p => ['Sábado de construcción', 'Sin escuela. Entran ' + p.fit + ' de ' + p.total + ' prioridades antes de las ' + fmt(p.end, 1) + '.'],
-  bx: p => ['Blackout 25 · ' + B_MODO[p.bm], (p.delay > 10 ? 'Te levantaste ' + dur(p.delay) + ' después: tu mañana se recorre y lo que no entra pasa a la tarde. ' : '') + B_NOTE[p.bm]],
+  bx: p => ['Blackout 25 · ' + B_MODO[p.bm], (p.sh ? 'Tu día completo se recorre ' + dur(Math.abs(p.sh)) + (p.sh > 0 ? ' más tarde' : ' más temprano') + ', igual que en tu app Blackout 25. ' : p.bw != null ? 'Horario base de las ' + fmt(p.bw) + '. ' : '') + B_NOTE[p.bm]],
   domingo: p => ['Domingo de descanso', 'Entran ' + p.fit + ' de ' + p.total + ' prioridades antes de las ' + fmt(p.end, 1) + '. Sin prisa.']
 };
 
@@ -659,7 +674,8 @@ const blank = () => ({ wake: null, re: null, done: {}, later: {}, nn: ['', '', '
 const dayKey = d => 'win-d-' + dk(d);
 function loadDay() { st = Object.assign(blank(), ld(dayKey(sel)) || {}); for (const k of ['done', 'later']) st[k] = st[k] || {}; if (!Array.isArray(st.nn)) st.nn = ['', '', '']; if (!Array.isArray(st.nnd)) st.nnd = [false, false, false]; pe = pkOf(sel.getDay()); nnEdit = null; }
 function save() { sv(dayKey(sel), st); }
-const wakeOf = () => st.wake ?? cfg.target;
+const wakeOf = () => { if (bx) { const w = bWake(bx.n); if (w != null) return w; if (st.wake != null) return st.wake; return bx.base ?? cfg.target; } return st.wake ?? cfg.target; };
+const wakeSet = () => st.wake != null || (!!bx && bWake(bx.n) != null);
 const startOf = () => st.re ?? wakeOf();
 const cur = () => plan.out.find(s => !isD(s.id));
 const autoTab = () => { if (!isToday()) return 'M'; const h = new Date().getHours(); return h >= 4 && h < 12 ? 'M' : h >= 12 && h < 19 ? 'T' : 'N'; };
@@ -733,7 +749,7 @@ function renderTabs() {
 }
 
 function renderM() {
-  const w = wakeOf(), set = st.wake != null, tdy = isToday();
+  const w = wakeOf(), set = wakeSet(), tdy = isToday();
   $('#wakeQ').textContent = set ? 'Me desperté a las' : tdy ? '¿A qué hora te levantaste? Toca la hora.' : 'Tu hora meta. Toca para cambiarla.';
   $('#wbig').classList.toggle('pv', !set);
   $('#wakeBig').textContent = fmt(w); $('#wakeAp').textContent = apOf(w); $('#wakeIn').value = toS(w);
@@ -838,17 +854,17 @@ function renderEdS(sec) {
 /* ---------- reloj ---------- */
 function tick() {
   const nm = $('#nowMk'), s0 = plan.start, total = Math.max(1, plan.last - s0), n = nowM(), vis = tab === 'M';
-  if (nm && vis) { const on = isToday() && st.wake != null && n >= s0 && n <= plan.last; nm.hidden = !on; if (on) nm.style.left = ((n - s0) / total * 100) + '%'; }
+  if (nm && vis) { const on = isToday() && wakeSet() && n >= s0 && n <= plan.last; nm.hidden = !on; if (on) nm.style.left = ((n - s0) / total * 100) + '%'; }
   const c = cur(); if (!c) return;
   const dl = vis && $('#delta');
   if (dl) {
-    if (isToday() && st.wake != null && !c.ut && n >= s0 - 1) { const d = Math.round(n - c.at); dl.innerHTML = d > 3 ? 'Vas ' + dur(d) + ' tarde.<button type="button" data-act="fix">Ajustar desde ahora</button>' : d < -3 ? 'Vas ' + dur(-d) + ' adelantado.' : 'Vas a tiempo.'; }
+    if (isToday() && wakeSet() && !c.ut && n >= s0 - 1) { const d = Math.round(n - c.at); dl.innerHTML = d > 3 ? 'Vas ' + dur(d) + ' tarde.<button type="button" data-act="fix">Ajustar desde ahora</button>' : d < -3 ? 'Vas ' + dur(-d) + ' adelantado.' : 'Vas a tiempo.'; }
     else dl.textContent = '';
   }
   if (!c.tm) return;
   const tm = st.timer && st.timer.id === c.id ? st.timer : null, totalMs = c.tm * 60000;
   let left = totalMs; if (tm) left = tm.run ? tm.end - Date.now() : tm.left;
-  if (tm && tm.run && left <= 0) { tm.run = false; tm.left = 0; save(); alarm(); lock(false); renderNow(); left = 0; }
+  if (tm && tm.run && left <= 0) { bCredit(c, true); tm.run = false; tm.left = 0; save(); alarm(); lock(false); renderNow(); left = 0; }
   const te = $('#tm'), rg = $('#rg');
   if (te) te.textContent = left <= 0 ? 'Listo' : Math.floor(left / 60000) + ':' + pad(Math.floor(left / 1000) % 60);
   if (rg) rg.style.strokeDashoffset = (276.5 * (1 - Math.max(0, Math.min(totalMs, left)) / totalMs)).toFixed(1);
@@ -860,8 +876,8 @@ function alarm() {
 async function lock(on) { try { if (on && 'wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } else if (!on && wl) { await wl.release(); wl = null; } } catch (e) { wl = null; } }
 
 /* ---------- acciones ---------- */
-function setWake(m) { st.wake = nrm(m); st.re = null; save(); render(); }
-function setDone(id, v) { setD(id, v); if (v && st.timer && st.timer.id === id) { st.timer = null; lock(false); } if (v && (id === 'agua' || id === 'b:n2' || id === 'b:b1') && water().v < 1) setWater(1); save(); render(); }
+function setWake(m) { st.wake = nrm(m); st.re = null; if (bx && bx.base != null) { bGet(bx.n).wake = toS(m); bSave(); } save(); render(); }
+function setDone(id, v) { setD(id, v); if (v && st.timer && st.timer.id === id) { st.timer = null; lock(false); } if (v && (id === 'agua' || (bx && /½ L de agua/.test((bx.items.find(x => x.key === id) || {}).n || ''))) && water().v < 1) setWater(1); save(); render(); }
 function nnFull(arr) { return arr.every(x => (x || '').trim().length >= 3); }
 function syncLight() {
   const w = wonOf(); if (w !== !!st.won) { st.won = w; save(); renderHead(); }
@@ -898,8 +914,9 @@ document.addEventListener('click', e => {
   if (D.eday) { const [sec, id, d] = D.eday.split(':'), it = findIt(sec, id), n = Number(d); if (!it) return; it.days = it.days.includes(n) ? it.days.filter(x => x !== n) : it.days.concat(n); saveCfg(); return render(); }
   if (D.tgt) { cfg.target = nrm(cfg.target + Number(D.tgt)); saveCfg(); fillCfg(); return render(); }
   const c = plan && cur(), a = D.act;
-  if (a === 'done' && c) return setDone(c.id, true);
+  if (a === 'done' && c) { bCredit(c, false); return setDone(c.id, true); }
   if (a === 'defer' && c) { st.later[c.id] = true; if (st.timer && st.timer.id === c.id) { st.timer = null; lock(false); } save(); return render(); }
+  if (a === 'fix' && c && bx && bx.base != null) { const it = bx.items.find(x => x.key === c.id); if (it && it.t0 != null) { const w = bx.base + Math.round(nowM()) - it.t0; st.wake = nrm(w); bGet(bx.n).wake = toS(w); bSave(); save(); return render(); } }
   if (a === 'fix' && c) { const doneMin = plan.out.filter(s => isD(s.id) && s.at < c.at).reduce((x, s) => x + s.min, 0); st.re = Math.round(nowM() - doneMin); save(); return render(); }
   if (a === 'timer' && c) {
     try { actx && actx.resume && actx.resume(); } catch (er) {}
@@ -912,7 +929,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target, D = t.dataset;
-  if (D.nni != null) { nnEdit = true; st.nn[Number(D.nni)] = t.value; if (nnFull(st.nn)) { const pk = bx ? (bx.items.find(x => x.id === 'n4' || x.id === 'b4') || {}).key : 'plan'; if (pk && !isD(pk)) setD(pk, true); } save(); return syncLight(); }
+  if (D.nni != null) { nnEdit = true; st.nn[Number(D.nni)] = t.value; if (nnFull(st.nn)) { const pk = bx ? bx.plan : 'plan'; if (pk && !isD(pk)) setD(pk, true); } save(); return syncLight(); }
   if (D.tn != null) { const k = dayKey(addD(sel, 1)), o = Object.assign(blank(), ld(k) || {}); if (!Array.isArray(o.nn)) o.nn = ['', '', '']; o.nn[Number(D.tn)] = t.value; sv(k, o); st.done['r:nn'] = nnFull(o.nn); save(); return syncLight(); }
   if (D.jr) { st.jr = t.value; st.done['r:jr'] = t.value.trim().length >= 10; save(); return syncLight(); }
 });
@@ -938,11 +955,12 @@ function renderBX() {
   el.hidden = false;
   const c = BX.cfg, tt = bTotals(25), d = bDay(bx.n), pa = tt.peso ?? +c.pesoIni, gk = c.pesoIni - c.metaPeso, lost = c.pesoIni - pa;
   const G = [['Ventas', money(tt.usd), 'de ' + money(c.metaVentas) + ' USD', tt.usd / c.metaVentas], ['Peso', pa.toFixed(1) + ' kg', 'meta ' + c.metaPeso + ' kg', gk > 0 ? lost / gk : 0], ['Videos', String(tt.vid), 'de ' + c.metaVideos, tt.vid / c.metaVideos]];
-  const cp = B_CP.find(x => x[0] >= Math.max(1, bx.n)), cpd = cp ? addD(pd(c.inicio), cp[0] - 1) : null;
+  const cpf = [[7, .25], [14, .5], [21, .8], [25, 1]].find(x => x[0] >= Math.max(1, bx.n)), cp = cpf ? [cpf[0], c.metaVentas * cpf[1], Math.round((c.pesoIni - (c.pesoIni - c.metaPeso) * cpf[0] / 25) * 10) / 10, Math.round(c.metaVideos * cpf[0] / 25)] : null, cpd = cp ? bDate(cp[0]) : null, wk = bx.n > 0 ? bWeek(bx.n) : null;
   const val = f => d[f] != null ? String(d[f]) : '';
   el.innerHTML = '<div class="bxh"><h2>Blackout 25</h2><small>' + (bx.n ? 'Día ' + bx.n + ' de 25' : 'Día 0 · preparación') + '</small></div>' +
     (bx.n > 0 ? '<div class="bxm" role="group" aria-label="Modo del día">' + [['n', 'Normal'], ['b', 'Bestia'], ['e', 'Emergencia'], ['f', 'Fiesta']].map(m => '<button type="button" data-bm="' + m[0] + '" aria-pressed="' + (bx.modo === m[0]) + '">' + m[1] + '</button>').join('') + '</div>' : '') +
     '<div class="gls">' + G.map(g => '<div class="gl3"><b>' + g[0] + '</b><div class="gb"><i style="width:' + Math.max(0, Math.min(100, g[3] * 100)).toFixed(0) + '%"></i></div><span>' + esc(g[1]) + '<small>' + esc(g[2]) + '</small></span></div>').join('') + '</div>' +
+    (wk ? '<p class="cpn"><b>Semana ' + wk.w + '</b>: Deep Work ' + (Math.round(wk.dw * 10) / 10).toLocaleString('es-MX') + ' de ' + wk.mDW + ' h · gym ' + wk.gym + ' de ' + wk.mGym + ' sesiones. El Deep Work solo cuenta con temporizador.</p>' : '') +
     (cp ? '<p class="cpn"><b>Próximo checkpoint · día ' + cp[0] + '</b> (' + cpd.getDate() + ' ' + MES[cpd.getMonth()].slice(0, 3) + '): ' + money(cp[1]) + ' USD, ' + cp[2] + ' kg y ' + cp[3] + ' videos.</p>' : '') +
     '<div class="blog"><label>Peso hoy (kg)<input inputmode="decimal" data-bl="peso" value="' + esc(val('peso')) + '" placeholder="' + esc(String(pa)) + '"></label><label>Vendí hoy (MXN)<input inputmode="decimal" data-bl="venta" value="' + esc(val('venta')) + '" placeholder="0"></label><label>O en USD<input inputmode="decimal" data-bl="usd" value="' + esc(val('usd')) + '" placeholder="0"></label></div>' +
     '<button type="button" class="pill bvid' + (d.video ? ' w' : '') + '" data-bvid="1" aria-pressed="' + !!d.video + '">' + (d.video ? 'Video de hoy publicado' : 'Marcar video de hoy publicado') + '</button>';
